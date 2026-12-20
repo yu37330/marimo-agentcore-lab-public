@@ -1,0 +1,381 @@
+{
+  "schema_version": 1,
+  "catalog": "visualization",
+  "entries": [
+    {
+      "id": "viz-linked-brush",
+      "title": "連動グラフと明細",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "グラフ連動",
+        "絞り込み",
+        "明細",
+        "brush",
+        "crossfilter"
+      ],
+      "description": "範囲選択で同じ観測集合を全ビューへ反映。",
+      "requires": "安定行IDと選択集合。",
+      "limitations": "通常フィルタはLLM不要。任意選択のPrepared互換性は未検証。",
+      "references": [
+        "ref-gallery-altair",
+        "ref-studio-athletes"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-multivariate",
+      "title": "多変量選択・平行座標",
+      "status": "proposal",
+      "priority": "A",
+      "tags": [
+        "センサー",
+        "多変量",
+        "クラスタ",
+        "parallel",
+        "embedding"
+      ],
+      "description": "散布・平行座標・選択明細の連動。",
+      "requires": "同期観測と標準化仕様。",
+      "limitations": "スケール・欠測・選択状態を保持。",
+      "references": [
+        "ref-gallery-parallel",
+        "ref-gallery-embeddings",
+        "ref-gallery-evoc"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-threshold-review",
+      "title": "閾値・検知精度レビュー",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "異常検知",
+        "閾値",
+        "評価",
+        "precision",
+        "recall"
+      ],
+      "description": "事前定義した閾値候補・混同行列・判定不能・遅延を一緒に表示。",
+      "requires": "ラベルと評価分割・固定比較ルール。",
+      "limitations": "heldoutで調整しない。日次評価とエピソード評価は分離。",
+      "references": [
+        "ref-studio-occupancy",
+        "ref-case-acto"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-quality-trend",
+      "title": "品質推移・管理限界",
+      "status": "local_synthetic_tested",
+      "priority": "S",
+      "tags": [
+        "品質",
+        "不良率",
+        "時系列",
+        "管理図",
+        "trend"
+      ],
+      "description": "設備比較から選択設備の時系列へ変更した既存Notebook。",
+      "requires": "型付き測定スナップショット。",
+      "limitations": "当日基準の遡及表示は過去の検知履歴ではない。",
+      "references": [
+        "ref-studio-occupancy"
+      ],
+      "paths": [
+        "examples/lens_workbench.py",
+        "examples/measurement_notebook.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-lens-edit",
+      "title": "Lens選択から追加分析",
+      "status": "local_synthetic_tested",
+      "priority": "S",
+      "tags": [
+        "対話編集",
+        "lens",
+        "pair",
+        "ドリルダウン"
+      ],
+      "description": "対象セル・コード版・依頼を確認して固定編集を実行。",
+      "requires": "認証付き専用合成Notebookと対応する固定依頼。",
+      "limitations": "自由なコード生成・本番隔離は未実装。",
+      "references": [
+        "ref-gallery-altair",
+        "ref-case-dnb"
+      ],
+      "paths": [
+        "scripts/lens_revision_lab.py",
+        "backend/live_workbench.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-scenario-controls",
+      "title": "シナリオ入力・比較",
+      "status": "proposal",
+      "priority": "A",
+      "tags": [
+        "シミュレーション",
+        "条件変更",
+        "what-if",
+        "optimization"
+      ],
+      "description": "制約付き入力と計算結果を分離した操作画面。",
+      "requires": "検証済み計算エンジン、入力上限、単位。",
+      "limitations": "静的出力の有限状態とlive実行を区別。",
+      "references": [
+        "ref-gallery-portfolio",
+        "ref-gallery-ode",
+        "ref-studio-optimization"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-process-graph",
+      "title": "工程フロー・依存グラフ",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "工程",
+        "依存関係",
+        "滞留",
+        "graph",
+        "process"
+      ],
+      "description": "工程ノード・辺・滞留や候補要因を表示。",
+      "requires": "工程マスタ、イベント、依存関係。",
+      "limitations": "未確認の辺や原因は仮説として表示。",
+      "references": [
+        "ref-gallery-edgedraw",
+        "ref-exasol-process",
+        "ref-pyrca"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-report-family",
+      "title": "監視・報告・説明の複数ビュー",
+      "status": "local_synthetic_tested",
+      "priority": "A",
+      "tags": [
+        "報告",
+        "ダッシュボード",
+        "pdf",
+        "slides",
+        "story"
+      ],
+      "description": "Notebookの計算値を複数の公式Starterから投影。",
+      "requires": "共有report値と版管理したNotebook。",
+      "limitations": "全ページ目視QA未完了。新規外部ビューの互換性は別検証。",
+      "references": [
+        "ref-studio-earthquake",
+        "ref-studio-athletes",
+        "ref-studio-optimization"
+      ],
+      "paths": [
+        "agentcore/exporter.py",
+        "agentcore/quality.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-human-review",
+      "title": "根拠付き専門家レビュー",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "AI評価",
+        "承認",
+        "レビュー",
+        "evidence",
+        "review"
+      ],
+      "description": "条件・結果・自動評価・人の根拠を同じ実行IDで表示。",
+      "requires": "評価条件、検証結果、専門家のレビュー。",
+      "limitations": "承認と評価は分離し、元の判定を上書きしない。",
+      "references": [
+        "ref-case-acto",
+        "ref-case-mikmak"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-planning-resource-gantt",
+      "title": "Resource Gantt — 設備別ガント",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "設備",
+        "段取り",
+        "停止",
+        "gantt"
+      ],
+      "description": "設備行に加工・段取り・停止・空き区間を時刻順で表示し、オーダーIDを選べる画面。",
+      "requires": "設備ID、各区間の開始終了・種別・オーダーID、表示時間帯。",
+      "limitations": "重複や能力超過を隠さない。描画と制約検証を別にする。",
+      "references": [
+        "ref-planning-plotly-timeline",
+        "ref-planning-pyjobshop-flexible",
+        "ref-planning-frepple-editor"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-planning-baseline",
+      "title": "Plan vs Actual Gantt — 計画実績比較",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "計画実績",
+        "遅延",
+        "baseline"
+      ],
+      "description": "固定基準計画を薄色、実績を実線、未完了予測を破線等で区別し、as_ofと納期を表示する案。",
+      "requires": "同一工程実行ID、基準版、実績・予測・状態、時刻基準。",
+      "limitations": "未来の予定を実績にしない。異なる版を暗黙に混ぜない。SVARの組み込みベースラインはPRO。",
+      "references": [
+        "ref-planning-plotly-timeline",
+        "ref-planning-frepple-editor",
+        "ref-planning-svar-gantt"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-planning-order-gantt",
+      "title": "Order Tracking Gantt — オーダー工程追跡",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "納期",
+        "出荷",
+        "調達",
+        "order tracking"
+      ],
+      "description": "受注別に供給経路、投入・加工・待ち・配送区間と納期を追跡。",
+      "requires": "受注明細、工程実行ID、供給割当量、依存関係、納期。",
+      "limitations": "経路は候補調査の根拠。供給割当の共有を二重計上しない。",
+      "references": [
+        "ref-planning-frepple-demand",
+        "ref-planning-plotly-timeline"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-planning-load-heatmap",
+      "title": "Capacity Heatmap — 設備負荷ヒートマップ",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "設備負荷",
+        "能力",
+        "ヒートマップ",
+        "heatmap",
+        "utilization"
+      ],
+      "description": "設備×時間帯に可用量・負荷・超過量を表示し、明細へドリルダウン。",
+      "requires": "時間バケット別の分子・分母・稼働カレンダー。",
+      "limitations": "利用率100%超を表示、ゼロ可用量や欠測は別記号。",
+      "references": [
+        "ref-planning-frepple-resource"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-planning-inventory",
+      "title": "Inventory Projection — 在庫推移",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "在庫",
+        "欠品",
+        "安全在庫",
+        "inventory"
+      ],
+      "description": "開始在庫・入出庫による予測在庫と安全在庫、欠品区間を表示。",
+      "requires": "品目拠点・単位、初期在庫、確定/計画入出庫、時刻。",
+      "limitations": "期間末の値だけで欠品なしとしない。予測と実在庫を分離。",
+      "references": [
+        "ref-planning-frepple-inventory"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-planning-scenario",
+      "title": "Scenario Comparison — 計画差分",
+      "status": "proposal",
+      "priority": "A",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "修正案",
+        "シミュレーション",
+        "scenario",
+        "what-if"
+      ],
+      "description": "同一対象の当初版・最新予測・修正候補の設備割当・完了・遅延・負荷を比較。",
+      "requires": "基準版・候補版・対象集合・同一KPI定義と制約検証結果。",
+      "limitations": "実現可能性未確認の候補は明示。承認前に元の計画を上書きしない。",
+      "references": [
+        "ref-planning-frepple-editor",
+        "ref-planning-plotly-timeline",
+        "ref-planning-svar-gantt"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "viz-planning-delivery-risk",
+      "title": "Delivery Risk — 納期リスク",
+      "status": "proposal",
+      "priority": "A",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "出荷遅延",
+        "モンテカルロ",
+        "リスク",
+        "delivery risk",
+        "probability"
+      ],
+      "description": "オーダー別遅延確率・予測分位点・遅延時間とシナリオの根拠を表示する案。",
+      "requires": "検証済み試行結果、納期、試行数、推定区間、基準日。",
+      "limitations": "確率は試行または明示した確率モデルが必要。参考事例は納期追跡・レビューの設計参考のみ。",
+      "references": [
+        "ref-planning-frepple-demand",
+        "ref-case-mikmak"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    }
+  ]
+}

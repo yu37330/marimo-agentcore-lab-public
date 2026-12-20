@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "catalog": "skills",
+  "entries": [
+    {
+      "id": "skill-factory-exploration",
+      "title": "Factory exploration",
+      "status": "local_guidance",
+      "priority": "A",
+      "tags": [
+        "自動探索",
+        "原因候補"
+      ],
+      "description": "未達集中度と追加探索の手順",
+      "requires": "対応する固定入力契約と関連Skill。",
+      "limitations": "開発用手順。現行Claude実行時の自動ロードは未接続。",
+      "references": [],
+      "paths": [
+        ".claude/skills/factory-exploration/SKILL.md"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "skill-factory-anomaly",
+      "title": "Factory anomaly",
+      "status": "local_guidance",
+      "priority": "A",
+      "tags": [
+        "異常検知",
+        "未達"
+      ],
+      "description": "時系列の判定条件と根拠",
+      "requires": "対応する固定入力契約と関連Skill。",
+      "limitations": "開発用手順。現行Claude実行時の自動ロードは未接続。",
+      "references": [],
+      "paths": [
+        ".claude/skills/factory-anomaly/SKILL.md"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "skill-factory-monitoring",
+      "title": "Factory monitoring",
+      "status": "local_guidance",
+      "priority": "A",
+      "tags": [
+        "監視",
+        "異常"
+      ],
+      "description": "登録済みルールと条件付き調査",
+      "requires": "対応する固定入力契約と関連Skill。",
+      "limitations": "開発用手順。現行Claude実行時の自動ロードは未接続。",
+      "references": [],
+      "paths": [
+        ".claude/skills/factory-monitoring/SKILL.md"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "skill-factory-research",
+      "title": "Factory research",
+      "status": "local_guidance",
+      "priority": "A",
+      "tags": [
+        "自動探索",
+        "分析手法"
+      ],
+      "description": "入力理解・適用条件・手法比較",
+      "requires": "対応する固定入力契約と関連Skill。",
+      "limitations": "開発用手順。現行Claude実行時の自動ロードは未接続。",
+      "references": [],
+      "paths": [
+        ".claude/skills/factory-research/SKILL.md"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "skill-factory-detector-evaluation",
+      "title": "Detector evaluation",
+      "status": "local_guidance",
+      "priority": "A",
+      "tags": [
+        "評価",
+        "バックテスト"
+      ],
+      "description": "時系列評価・検証分割",
+      "requires": "対応する固定入力契約と関連Skill。",
+      "limitations": "開発用手順。現行Claude実行時の自動ロードは未接続。",
+      "references": [],
+      "paths": [
+        ".claude/skills/factory-detector-evaluation/SKILL.md"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "skill-factory-alert-policy",
+      "title": "Alert policy",
+      "status": "local_guidance",
+      "priority": "A",
+      "tags": [
+        "アラート",
+        "復旧"
+      ],
+      "description": "実験的検知と状態遷移",
+      "requires": "対応する固定入力契約と関連Skill。",
+      "limitations": "開発用手順。現行Claude実行時の自動ロードは未接続。",
+      "references": [],
+      "paths": [
+        ".claude/skills/factory-alert-policy/SKILL.md"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "skill-factory-measurements",
+      "title": "Factory measurements",
+      "status": "local_guidance",
+      "priority": "A",
+      "tags": [
+        "品質",
+        "センサー",
+        "多変量"
+      ],
+      "description": "測定粒度と単位・評価",
+      "requires": "対応する固定入力契約と関連Skill。",
+      "limitations": "開発用手順。現行Claude実行時の自動ロードは未接続。",
+      "references": [],
+      "paths": [
+        ".claude/skills/factory-measurements/SKILL.md"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "skill-factory-template-review",
+      "title": "Template review",
+      "status": "local_guidance",
+      "priority": "A",
+      "tags": [
+        "承認",
+        "テンプレート"
+      ],
+      "description": "修正履歴・検証・再利用",
+      "requires": "対応する固定入力契約と関連Skill。",
+      "limitations": "開発用手順。現行Claude実行時の自動ロードは未接続。",
+      "references": [],
+      "paths": [
+        ".claude/skills/factory-template-review/SKILL.md"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "skill-official-studio",
+      "title": "Official Marimo Studio",
+      "status": "official_guidance",
+      "priority": "S",
+      "tags": [
+        "studio",
+        "ダッシュボード",
+        "pdf",
+        "slides"
+      ],
+      "description": "インストール済み公式Skill・参照資料・Starterを利用。",
+      "requires": "互換性を固定したインストール済み環境。",
+      "limitations": "最新版と同一という主張ではない。現行Claude実行時の自動ロードは未検証。",
+      "references": [],
+      "paths": [
+        "scripts/official_skills.py",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "execution_allowed": false,
+      "version": "0.4.2"
+    },
+    {
+      "id": "skill-official-lens",
+      "title": "Official Marimo Lens",
+      "status": "official_guidance",
+      "priority": "S",
+      "tags": [
+        "lens",
+        "対話編集",
+        "選択"
+      ],
+      "description": "公式Skillで対象・依頼・コード版を確認。",
+      "requires": "互換性を固定したインストール済み環境。",
+      "limitations": "最新版と同一という主張ではない。現行Claude実行時の自動ロードは未検証。",
+      "references": [],
+      "paths": [
+        "scripts/official_skills.py",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "execution_allowed": false,
+      "version": "0.2.6"
+    },
+    {
+      "id": "skill-official-pair",
+      "title": "Official marimo Pair CLI",
+      "status": "official_guidance",
+      "priority": "S",
+      "tags": [
+        "pair",
+        "Notebook",
+        "対話編集"
+      ],
+      "description": "インストール済みCLI helpに従う（独立したSkillとはみなさない）。",
+      "requires": "互換性を固定したインストール済み環境。",
+      "limitations": "最新版と同一という主張ではない。現行Claude実行時の自動ロードは未検証。",
+      "references": [],
+      "paths": [
+        "scripts/official_skills.py",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "execution_allowed": false,
+      "version": "0.25.2"
+    },
+    {
+      "id": "skill-reference-catalog",
+      "title": "Reference catalog selection",
+      "status": "local_guidance",
+      "priority": "S",
+      "tags": [
+        "参考",
+        "カタログ",
+        "設計",
+        "分析手法",
+        "visualization"
+      ],
+      "description": "課題・入力契約から参考事例と既存部品を組み合わせる選択手順。",
+      "requires": "カタログを読み取り、適用条件と制約を確認。",
+      "limitations": "検索結果は実行許可ではない。",
+      "references": [],
+      "paths": [
+        ".claude/skills/factory-reference-catalog/SKILL.md"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "skill-factory-planning-visualization",
+      "title": "Factory planning visualization design",
+      "status": "local_guidance",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "設備負荷",
+        "在庫",
+        "納期",
+        "計画実績",
+        "修正案"
+      ],
+      "description": "生産計画のデータ契約、制約、計画・実績・予測の表示を整理し、計算エンジンと画面を分ける設計手順。",
+      "requires": "既存計画の入力・出力仕様と今回の計画画面設計ガイド。",
+      "limitations": "設計用Skill。現在のClaudeランタイムからの自動利用や計画実行は未検証。",
+      "references": [
+        "ref-planning-plotly-timeline",
+        "ref-planning-frepple-editor",
+        "ref-planning-pyjobshop-flexible",
+        "ref-planning-frepple-demand"
+      ],
+      "paths": [
+        ".claude/skills/factory-planning-visualization/SKILL.md",
+        "catalogs/planning.md"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "skill-factory-investigation",
+      "title": "Collaborative investigation",
+      "status": "local_guidance",
+      "priority": "S",
+      "tags": [
+        "共同分析",
+        "仮説",
+        "改善",
+        "調査履歴",
+        "evidence",
+        "investigation"
+      ],
+      "description": "元ダッシュボードのデータと調査イベントを使い、利用者と仮説・証拠・改善案を管理する手順。",
+      "requires": "固定合成スナップショット・調査目的・分析メニュー。",
+      "limitations": "モック支援の開発用手順。実LLM自律分析・業務改善効果の自動評価は未検証。",
+      "references": [
+        "ref-case-dnb",
+        "ref-case-acto",
+        "ref-case-mikmak"
+      ],
+      "paths": [
+        ".claude/skills/factory-investigation/SKILL.md",
+        "docs/investigation.md"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "skill-factory-knowledge-review",
+      "title": "Improvement knowledge review",
+      "status": "local_guidance",
+      "priority": "S",
+      "tags": [
+        "改善知識",
+        "横展開",
+        "教訓",
+        "仮説",
+        "knowledge reuse",
+        "review"
+      ],
+      "description": "完了した改善記録から根拠付きの参考事例を作成し、版をレビューして別調査で再検証する手順。",
+      "requires": "完了済み合成PDCA、元証拠、利用目的と適用条件。",
+      "limitations": "参考資産のみ。実LLM検索、KB登録、業務標準・実行レシピへの昇格は未実装。",
+      "references": [
+        "ref-case-dnb",
+        "ref-case-acto",
+        "ref-case-mikmak"
+      ],
+      "paths": [
+        ".claude/skills/factory-knowledge-review/SKILL.md",
+        "docs/knowledge.md"
+      ],
+      "execution_allowed": false
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+[project]
+name = "marimo-agentcore-lab"
+version = "0.1.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.34,<1",
+  "boto3>=1.43.111,<2",
+  "httpx>=0.28,<1",
+  "marimo-studio[deno,typst,lens]==0.4.2; sys_platform != 'win32'",
+  "marimo-lens==0.2.6; sys_platform != 'win32'",
+  "claude-agent-sdk>=0.1,<1",
+  "pandas>=2.2,<4",
+  "numpy>=2,<3",
+  "plotly>=6,<7",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

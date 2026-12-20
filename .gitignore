@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.local/
+.env
+node_modules/
+dist/
+__marimo__/
+*.log
+
+# Official skills synchronized from the locked environment (never edit or commit).
+.claude/skills/marimo-studio/
+.claude/skills/marimo-lens/
+.claude/skills/pair-help.txt
+.claude/skills/pair-execute-help.txt
+.claude/skills/pair-list-help.txt
+.claude/skills/versions.json

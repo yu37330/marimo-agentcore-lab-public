@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "catalog": "templates",
+  "entries": [
+    {
+      "id": "tpl-measurement",
+      "title": "測定データ Auto Research",
+      "status": "local_synthetic_tested",
+      "priority": "S",
+      "tags": [
+        "品質",
+        "多変量",
+        "異常検知",
+        "auto research"
+      ],
+      "description": "既存の測定Notebook。",
+      "requires": "固定合成測定データ。",
+      "limitations": "実行登録の承認を代替しない。",
+      "references": [
+        "ref-studio-occupancy"
+      ],
+      "paths": [
+        "examples/measurement_notebook.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-quality",
+      "title": "設備別品質推移・承認レシピ",
+      "status": "local_synthetic_tested",
+      "priority": "S",
+      "tags": [
+        "品質",
+        "テンプレート",
+        "承認",
+        "lens"
+      ],
+      "description": "既存Lens修正と承認付き再利用の固定レシピ。",
+      "requires": "測定スナップショット、設備A/B/C/D、承認済み互換レシピ。",
+      "limitations": "利用時は既存Template Libraryの実際の版・承認を確認。",
+      "references": [
+        "ref-case-acto",
+        "ref-studio-occupancy"
+      ],
+      "paths": [
+        "examples/lens_workbench.py",
+        "shared/template_library.py",
+        "shared/revision_recipe.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-investigation",
+      "title": "Incident Investigation Studio",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "異常",
+        "原因調査",
+        "4M",
+        "incident"
+      ],
+      "description": "異常候補・証拠・仮説・次の確認・レビューを集約する設計案。",
+      "requires": "アラートID、対象観測、変更履歴。",
+      "limitations": "未実装。既存の候補検知は原因確定ではない。",
+      "references": [
+        "ref-case-dnb",
+        "ref-pyrca",
+        "ref-case-acto"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-process",
+      "title": "Process Mining Studio",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "工程",
+        "遅延",
+        "滞留",
+        "process mining",
+        "lead time"
+      ],
+      "description": "オーダーの時系列工程・滞留・遅延要因候補の調査画面案。",
+      "requires": "イベントログと工程マスタ。",
+      "limitations": "未実装。未完了・再作業・時刻の意味を確認。",
+      "references": [
+        "ref-exasol-process",
+        "ref-gallery-edgedraw"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-multivariate",
+      "title": "Multivariate Anomaly Explorer",
+      "status": "proposal",
+      "priority": "A",
+      "tags": [
+        "センサー",
+        "多変量",
+        "異常",
+        "cluster"
+      ],
+      "description": "多変量図・選択明細・追加調査をまとめる画面案。",
+      "requires": "同期済み特徴量と観測ID。",
+      "limitations": "未実装。PCA残差とクラスタは別の根拠。",
+      "references": [
+        "ref-gallery-embeddings",
+        "ref-gallery-parallel",
+        "ref-gallery-altair"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-experiment",
+      "title": "AI Experiment Studio",
+      "status": "proposal",
+      "priority": "A",
+      "tags": [
+        "改善実験",
+        "最適化",
+        "シミュレーション",
+        "experiment"
+      ],
+      "description": "条件提案・人間のレビュー・実験実行・評価を分けた画面案。",
+      "requires": "検証済み計算エンジンと承認記録。",
+      "limitations": "未実装。自動制御・実機実験は対象外。",
+      "references": [
+        "ref-case-mikmak",
+        "ref-studio-optimization",
+        "ref-gallery-portfolio"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-benchmark",
+      "title": "Detector Evaluation / Alert Policy Lab",
+      "status": "local_synthetic_tested",
+      "priority": "S",
+      "tags": [
+        "評価",
+        "異常検知",
+        "閾値",
+        "benchmark"
+      ],
+      "description": "既存の検知評価・状態評価Notebook。",
+      "requires": "固定合成評価プロトコル。",
+      "limitations": "既存評価は未校正。運用への自動昇格禁止。",
+      "references": [
+        "ref-studio-occupancy",
+        "ref-case-acto"
+      ],
+      "paths": [
+        "examples/benchmark_notebook.py",
+        "examples/policy_notebook.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-planning-resource-gantt",
+      "title": "Resource Gantt",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "設備",
+        "計画",
+        "gantt"
+      ],
+      "description": "設備別の計画ガント＋段取り停止区間＋制約チェックの構成案。",
+      "requires": "設備・工程別の計画テーブル、カレンダー、制約結果。",
+      "limitations": "未実装。まずPlotly表示を検証し、編集は後段。",
+      "references": [
+        "ref-planning-plotly-timeline",
+        "ref-planning-pyjobshop-flexible",
+        "ref-planning-pyjobshop-breaks"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-planning-plan-actual",
+      "title": "Plan vs Actual Gantt",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "計画実績",
+        "遅延",
+        "baseline"
+      ],
+      "description": "基準版・実績・予測の差を工程別に選択し、原因候補の調査へつなぐ構成案。",
+      "requires": "時点実績と版管理した工程計画、状態・観測範囲。",
+      "limitations": "未実装。実績不足は予測と区別。",
+      "references": [
+        "ref-planning-plotly-timeline",
+        "ref-planning-frepple-editor",
+        "ref-exasol-process"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-planning-order-tracking",
+      "title": "Order Tracking Gantt",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "受注",
+        "調達",
+        "出荷遅延",
+        "order tracking"
+      ],
+      "description": "受注起点の工程・調達・在庫・出荷の時系列と供給割当の画面案。",
+      "requires": "受注ID、供給割当、工程・物料・配送イベント。",
+      "limitations": "未実装。納期影響の原因は調査で確認。",
+      "references": [
+        "ref-planning-frepple-demand",
+        "ref-exasol-process"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-planning-capacity",
+      "title": "Capacity Heatmap",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "設備負荷",
+        "能力",
+        "heatmap"
+      ],
+      "description": "設備×時間帯の負荷・余力・計画明細をまとめる画面案。",
+      "requires": "可用量、加工・段取り割当、カレンダー。",
+      "limitations": "未実装。計画期間と集計単位を統一。",
+      "references": [
+        "ref-planning-frepple-resource"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-planning-inventory",
+      "title": "Inventory Projection",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "在庫",
+        "欠品",
+        "調達",
+        "inventory"
+      ],
+      "description": "品目・拠点別の在庫推移・不足区間と影響する受注の画面案。",
+      "requires": "時刻付き収支・供給割当・在庫方針。",
+      "limitations": "未実装。未確定供給の状態と不足の定義を明記。",
+      "references": [
+        "ref-planning-frepple-inventory",
+        "ref-planning-frepple-demand"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-planning-scenario",
+      "title": "Scenario Comparison",
+      "status": "proposal",
+      "priority": "A",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "修正計画",
+        "ガントチャート",
+        "what-if",
+        "最適化"
+      ],
+      "description": "条件編集→既存計算エンジン実行→差分・制約結果・レビューの構成案。",
+      "requires": "同一基準版、型付き変更要求、検証済み計算サービス、評価結果。",
+      "limitations": "未実装。承認前のERP/MES更新は禁止。",
+      "references": [
+        "ref-planning-frepple-editor",
+        "ref-planning-svar-gantt",
+        "ref-studio-optimization",
+        "ref-case-mikmak"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "tpl-planning-delivery-risk",
+      "title": "Delivery Risk Dashboard",
+      "status": "proposal",
+      "priority": "A",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "出荷遅延",
+        "モンテカルロ",
+        "不確実性",
+        "delivery risk"
+      ],
+      "description": "納期リスク、完了予測、主要な影響候補、計画案の比較をまとめる構成案。",
+      "requires": "シミュレーター、分布・試行結果、納期・評価ルール。",
+      "limitations": "未実装。確率・原因・改善効果の検証が必要。",
+      "references": [
+        "ref-planning-frepple-demand",
+        "ref-case-mikmak"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    }
+  ]
+}

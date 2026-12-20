@@ -1,0 +1,421 @@
+{
+  "schema_version": 1,
+  "catalog": "analysis",
+  "entries": [
+    {
+      "id": "ana-shortfall",
+      "title": "日次未達のMAD/CUSUM/3日連続",
+      "status": "local_synthetic_tested",
+      "priority": "S",
+      "tags": [
+        "異常検知",
+        "生産実績",
+        "未達",
+        "mad",
+        "cusum"
+      ],
+      "description": "既存監視カタログの3ルール。",
+      "requires": "日付・設備/品番/レーン・計画・実績、有効な基準期間。",
+      "limitations": "未校正の合成検知。物理原因ではない。",
+      "references": [
+        "ref-studio-occupancy",
+        "ref-case-dnb"
+      ],
+      "paths": [
+        "examples/detector_catalog.py",
+        "examples/anomaly_engine.py",
+        "examples/cusum_detector.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-quality",
+      "title": "品質p管理図",
+      "status": "local_synthetic_tested",
+      "priority": "S",
+      "tags": [
+        "品質",
+        "歩留まり",
+        "不良率",
+        "p-chart"
+      ],
+      "description": "過去の加重不良率と検査数に応じた管理限界。",
+      "requires": "日次設備別検査数・不良数。",
+      "limitations": "独立性・製品構成・期待度数を確認。",
+      "references": [
+        "ref-studio-occupancy",
+        "ref-gallery-simpson"
+      ],
+      "paths": [
+        "examples/measurement_engine.py",
+        "examples/measurement_contracts.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-cycle",
+      "title": "サイクル時間分位点",
+      "status": "local_synthetic_tested",
+      "priority": "A",
+      "tags": [
+        "サイクルタイム",
+        "遅延",
+        "分位点",
+        "cycle"
+      ],
+      "description": "基準中央値・P95超過割合の比較。",
+      "requires": "個別サイクル時間（秒）と設備・日付。",
+      "limitations": "品番構成・段取り・サンプリング条件を確認。",
+      "references": [
+        "ref-exasol-process"
+      ],
+      "paths": [
+        "examples/measurement_engine.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-pca",
+      "title": "PCA残差SPE",
+      "status": "local_synthetic_tested",
+      "priority": "A",
+      "tags": [
+        "センサー",
+        "多変量",
+        "異常検知",
+        "pca"
+      ],
+      "description": "過去完全観測で学習した標準化PCAの残差評価。",
+      "requires": "同期した温度・振動・電流。",
+      "limitations": "寄与は物理原因ではない。保持部分空間の変化を全て検出するわけではない。",
+      "references": [
+        "ref-gallery-parallel",
+        "ref-gallery-embeddings",
+        "ref-gallery-evoc"
+      ],
+      "paths": [
+        "examples/measurement_engine.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-auto-research",
+      "title": "Auto Research / 未達集中度",
+      "status": "local_mock",
+      "priority": "S",
+      "tags": [
+        "自動探索",
+        "原因候補",
+        "異常",
+        "research"
+      ],
+      "description": "既存の適用条件による手法選択・比較・調査。",
+      "requires": "型付きの合成実績または測定データ。",
+      "limitations": "決定論的モック。因果推論ではない。",
+      "references": [
+        "ref-case-dnb",
+        "ref-case-vodacom"
+      ],
+      "paths": [
+        "examples/research_engine.py",
+        "examples/exploration_engine.py",
+        "examples/measurement_engine.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-benchmark",
+      "title": "時系列検知評価",
+      "status": "local_synthetic_tested",
+      "priority": "S",
+      "tags": [
+        "バックテスト",
+        "評価",
+        "閾値",
+        "evaluation",
+        "benchmark"
+      ],
+      "description": "選択用とheldoutを分離した時系列リプレイ。",
+      "requires": "ラベル付き合成時系列と固定評価費用。",
+      "limitations": "実機の精度・運用コストは未検証。",
+      "references": [
+        "ref-studio-occupancy",
+        "ref-yohou",
+        "ref-case-acto"
+      ],
+      "paths": [
+        "examples/detector_benchmark.py",
+        "examples/policy_benchmark.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-alert-lifecycle",
+      "title": "ハイブリッド検知とアラート状態",
+      "status": "experimental",
+      "priority": "A",
+      "tags": [
+        "異常監視",
+        "アラート",
+        "復旧",
+        "hybrid",
+        "lifecycle"
+      ],
+      "description": "OR/gatedポリシーと状態遷移の実験評価。",
+      "requires": "連続した暦日・検知結果・評価用ラベル。",
+      "limitations": "運用カタログ未昇格。通知や実機復旧を意味しない。",
+      "references": [
+        "ref-case-dnb",
+        "ref-studio-occupancy"
+      ],
+      "paths": [
+        "examples/hybrid_detector.py",
+        "examples/alert_lifecycle.py",
+        "examples/policy_benchmark.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-simulation",
+      "title": "生産未達回復のwhat-if",
+      "status": "local_mock",
+      "priority": "A",
+      "tags": [
+        "シミュレーション",
+        "改善",
+        "what-if"
+      ],
+      "description": "観測された正の未達を指定割合だけ回復させる仮定。",
+      "requires": "計画・実績・回復率。",
+      "limitations": "物理シミュレーターや実工程の改善予測ではない。",
+      "references": [
+        "ref-gallery-portfolio",
+        "ref-studio-optimization",
+        "ref-case-mikmak"
+      ],
+      "paths": [
+        "examples/mock_simulator.py"
+      ],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-process-mining",
+      "title": "工程イベント・滞留分析",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "工程",
+        "遅延",
+        "滞留",
+        "process mining",
+        "lead time",
+        "wip"
+      ],
+      "description": "工程別の待ち・加工・再作業・未完了を区別して遅延を説明する案。",
+      "requires": "case ID・activity・timestamp・状態・設備/品番。",
+      "limitations": "イベントの重複、時刻順、未完了打切り、工程定義を先に検証。",
+      "references": [
+        "ref-exasol-process",
+        "ref-gallery-edgedraw",
+        "ref-case-dnb"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-lag",
+      "title": "ラグ相関・時系列分解",
+      "status": "proposal",
+      "priority": "A",
+      "tags": [
+        "ラグ",
+        "季節",
+        "周期",
+        "時系列",
+        "lag",
+        "correlation"
+      ],
+      "description": "上流・下流の時間差と季節成分を探索する案。",
+      "requires": "整列時系列、観測周期、工程LT。",
+      "limitations": "自己相関・交絡・多重比較を考慮し、ラグ相関を原因と断定しない。",
+      "references": [
+        "ref-yohou",
+        "ref-gallery-signal"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-causal",
+      "title": "工程依存に沿った原因候補分析",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "4M",
+        "原因調査",
+        "因果",
+        "rca",
+        "causal"
+      ],
+      "description": "依存グラフと観測の変化から調査順序を提案。",
+      "requires": "工程依存、変更履歴、時系列、妥当性レビュー。",
+      "limitations": "因果識別・仮定・依存互換性を別途検証。",
+      "references": [
+        "ref-pyrca",
+        "ref-dowhy-attribution",
+        "ref-gallery-simpson"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-optimizer-review",
+      "title": "既存最適化の条件・探索評価",
+      "status": "proposal",
+      "priority": "A",
+      "tags": [
+        "最適化",
+        "GA",
+        "探索",
+        "計画",
+        "optimization"
+      ],
+      "description": "既存の計画エンジンを比較・可視化する案。",
+      "requires": "目的関数、制約、試行、入力シナリオ。",
+      "limitations": "新しい計算エンジンを自動生成・実機投入しない。",
+      "references": [
+        "ref-studio-optimization",
+        "ref-gallery-evolution",
+        "ref-case-mikmak"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-planning-feasibility",
+      "title": "有限能力計画・工程順序の検証",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "数理最適化",
+        "重複",
+        "代替設備",
+        "段取り",
+        "capacity",
+        "job shop"
+      ],
+      "description": "計画候補が設備適格性、先行関係、設備能力、停止・段取り条件を満たすか確認する設計。",
+      "requires": "工程ルート、資源能力・稼働カレンダー、処理時間、段取り、ロット分割規則。",
+      "limitations": "ガントを描けたことは実行可能性の証明ではない。既存ソルバーの制約と照合。",
+      "references": [
+        "ref-planning-pyjobshop-flexible",
+        "ref-planning-ortools-jobshop",
+        "ref-planning-pyjobshop-breaks",
+        "ref-planning-pyjobshop-setup"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-planning-variance",
+      "title": "計画実績差分・工程遅延の分解",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "計画実績",
+        "遅延",
+        "LT",
+        "待ち",
+        "variance"
+      ],
+      "description": "固定した基準版と時点実績・最新予測を対応づけ、開始差、完了差、待ち、加工、手直しを区別する案。",
+      "requires": "基準計画版、工程実行ID、実績イベント、as_of、未完了の状態。",
+      "limitations": "未来の実績を混ぜない。単純差分は因果推定ではない。",
+      "references": [
+        "ref-planning-frepple-editor",
+        "ref-planning-frepple-demand",
+        "ref-exasol-process"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-planning-capacity",
+      "title": "設備能力・負荷バランス",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "設備負荷",
+        "能力",
+        "ボトルネック",
+        "utilization"
+      ],
+      "description": "シフトや時間バケットで可用量と割当負荷を集計し、能力超過を特定する案。",
+      "requires": "時間単位、資源容量、稼働カレンダー、稼働・段取り・停止の区間。",
+      "limitations": "可用量ゼロと欠測は判定不能。区間をバケット境界で分割し、総負荷を保存。",
+      "references": [
+        "ref-planning-frepple-resource",
+        "ref-planning-pyjobshop-breaks"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-planning-material",
+      "title": "材料・供給割当と在庫推移",
+      "status": "proposal",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "在庫",
+        "調達",
+        "欠品",
+        "出荷",
+        "peg",
+        "inventory"
+      ],
+      "description": "品目拠点別の時刻付き入出庫収支と受注への供給割当を確認し、欠品や納期影響の候補を追跡する案。",
+      "requires": "期首在庫、BOM/材料所要、入出庫・供給割当、数量単位、在庫方針。",
+      "limitations": "未確定供給と確定在庫は区別。割当量と全オーダーの数量を保存して多重計上防止。",
+      "references": [
+        "ref-planning-frepple-demand",
+        "ref-planning-frepple-inventory"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    },
+    {
+      "id": "ana-planning-scenario-risk",
+      "title": "修正計画比較・納期リスク評価",
+      "status": "proposal",
+      "priority": "A",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "モンテカルロ",
+        "シミュレーション",
+        "出荷遅延",
+        "修正案",
+        "delivery risk",
+        "scenario"
+      ],
+      "description": "同じ初期状態・受注・評価指標の下で、既存シミュレーターによる計画案の比較と納期超過確率を評価する案。",
+      "requires": "検証済み計算エンジン、入力版、歩留まり・処理時間・投入遅れの分布、依存構造、試行数・乱数seed。",
+      "limitations": "固定シナリオの遅延を確率と表示しない。サンプル不足、分布仮定、区間推定、計算費用を評価。参照例は設計の参考で、確率計算の実装を示さない。",
+      "references": [
+        "ref-planning-frepple-demand",
+        "ref-studio-optimization",
+        "ref-case-mikmak"
+      ],
+      "paths": [],
+      "execution_allowed": false
+    }
+  ]
+}

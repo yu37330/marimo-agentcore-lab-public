@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "title": "From Alerts to Root Cause Analysis",
+      "url": "https://p-shekhar.github.io/notebooks/lectures/03_ai_machine_learning/03_anomaly_detection_for_decision_systems/15_from_alerts_to_root_cause_analysis.html",
+      "checked_on": "2026-12-19",
+      "status": "source_unavailable",
+      "reason": "直接取得できなかったため検索対象から除外。内容・ライセンス未確認。",
+      "execution_allowed": false
+    },
+    {
+      "title": "Anomaly Detection Decision Pipeline",
+      "url": "https://p-shekhar.github.io/notebooks/lectures/03_ai_machine_learning/03_anomaly_detection_for_decision_systems/17_capstone_anomaly_detection_decision_pipeline.html",
+      "checked_on": "2026-12-19",
+      "status": "source_unavailable",
+      "reason": "直接取得できなかったため検索対象から除外。内容・ライセンス未確認。",
+      "execution_allowed": false
+    }
+  ]
+}

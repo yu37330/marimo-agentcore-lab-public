@@ -1,0 +1,1200 @@
+{
+  "schema_version": 1,
+  "catalog": "references",
+  "entries": [
+    {
+      "id": "ref-studio-occupancy",
+      "title": "Building Occupancy",
+      "source_kind": "official_studio",
+      "url": "https://marimo-team.github.io/marimo-studio/examples/occupancy",
+      "evidence_url": "https://marimo-team.github.io/marimo-studio/examples/occupancy",
+      "source_scope": "公式例の説明・ビュー構成",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "異常検知",
+        "設備",
+        "監視",
+        "閾値",
+        "評価",
+        "precision",
+        "recall",
+        "model review"
+      ],
+      "description": "センサーの基準値と異常候補を監視し、閾値変更で評価結果を比較するNotebook・ビュー構成。",
+      "application": "設備異常の監視と検知閾値のレビュー。",
+      "requires": [
+        "時刻付きセンサー",
+        "評価用ラベル",
+        "固定された評価期間"
+      ],
+      "limitations": "既存Studio 0.4.2での実行互換性未検証。将来の値を閾値校正に使わない。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "Apache-2.0",
+        "url": "https://github.com/marimo-team/marimo-studio/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。データ・外部依存・素材は別途確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-studio-athletes",
+      "title": "Rio 2016 Athletes",
+      "source_kind": "official_studio",
+      "url": "https://marimo-team.github.io/marimo-studio/examples/",
+      "evidence_url": "https://marimo-team.github.io/marimo-studio/examples/",
+      "source_scope": "公式Examples一覧と公式リポジトリの説明。個別ページは今回取得できず。",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "グラフ連動",
+        "探索",
+        "絞り込み",
+        "mosaic",
+        "duckdb",
+        "crossfilter",
+        "drilldown"
+      ],
+      "description": "同じNotebookをレポート・連動探索ビュー・説明ビューに展開。Mosaicによる探索が紹介されている。",
+      "application": "設備・品番・レーンの横断ドリルダウン。",
+      "requires": [
+        "同一粒度の観測",
+        "安定した行ID",
+        "フィルター条件"
+      ],
+      "limitations": "選択状態と件数の整合、ブラウザ依存、Prepared互換性は未検証。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "Apache-2.0",
+        "url": "https://github.com/marimo-team/marimo-studio/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。データ・外部依存・素材は別途確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-studio-earthquake",
+      "title": "Earthquake Watch",
+      "source_kind": "official_studio",
+      "url": "https://marimo-team.github.io/marimo-studio/examples/earthquakes",
+      "evidence_url": "https://marimo-team.github.io/marimo-studio/examples/earthquakes",
+      "source_scope": "公式例の説明",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "監視",
+        "時系列",
+        "ストーリー",
+        "報告",
+        "story",
+        "operations"
+      ],
+      "description": "USGSの固定データを分析して、運用ビュー・説明ページなど複数の表現に展開。",
+      "application": "日次工場監視、現場報告、経営説明を一つの計算結果から作る。",
+      "requires": [
+        "イベント時刻",
+        "集計単位",
+        "表示スコープ"
+      ],
+      "limitations": "固定データの例でありライブ監視の性能を示さない。地図・外部モジュールの依存に注意。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "Apache-2.0",
+        "url": "https://github.com/marimo-team/marimo-studio/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。データ・外部依存・素材は別途確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-studio-optimization",
+      "title": "Quadratic programs",
+      "source_kind": "official_studio",
+      "url": "https://marimo-team.github.io/marimo-studio/what-is-studio",
+      "evidence_url": "https://marimo-team.github.io/marimo-studio/what-is-studio",
+      "source_scope": "公式ガイドのNotebookと複数ビュー説明",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "最適化",
+        "シミュレーション",
+        "数理最適化",
+        "条件変更",
+        "optimization",
+        "scenario",
+        "what-if"
+      ],
+      "description": "二次計画の入力・解・可視化をNotebookに置き、講義・解説・操作ラボ・PDFを分離。",
+      "application": "生産計画の制約・目的関数・改善条件の比較UI。",
+      "requires": [
+        "検証済み最適化エンジン",
+        "制約",
+        "目的関数",
+        "入力単位"
+      ],
+      "limitations": "教育用QPの例。製造スケジューリングの実装ではない。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "Apache-2.0",
+        "url": "https://github.com/marimo-team/marimo-studio/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。データ・外部依存・素材は別途確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-gallery-altair",
+      "title": "Altair Reactive Plots",
+      "source_kind": "official_gallery",
+      "url": "https://github.com/marimo-team/gallery-examples/blob/main/notebooks/library/altair-demo.py",
+      "evidence_url": "https://marimo.io/gallery",
+      "source_scope": "公式Galleryまたは公式リポジトリ一覧・リンク",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "グラフ連動",
+        "明細",
+        "絞り込み",
+        "altair",
+        "brush",
+        "crossfilter"
+      ],
+      "description": "散布図の範囲選択とテーブル・分布図の連動。",
+      "application": "設備別の異常群を選び、品番・測定明細を絞り込む。",
+      "requires": [
+        "観測ID",
+        "複数の数値・カテゴリ列"
+      ],
+      "limitations": "選択の意味・空選択・行IDを検証。任意選択のPrepared対応は未確認。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/marimo-team/gallery-examples/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。個別Notebook・データ・依存ライセンスは採用前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-gallery-parallel",
+      "title": "Fashion MNIST Parallel Coordinates",
+      "source_kind": "official_gallery",
+      "url": "https://github.com/marimo-team/gallery-examples/blob/main/notebooks/wigglystuff/fashion-mnist-parallel-coords.py",
+      "evidence_url": "https://marimo.io/gallery",
+      "source_scope": "公式Galleryまたは公式リポジトリ一覧・リンク",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "多変量",
+        "センサー",
+        "異常検知",
+        "parallel coordinates",
+        "pca"
+      ],
+      "description": "高次元データを平行座標で絞り込み、次元削減と関連づけて探索する例。",
+      "application": "通常群と異常候補の温度・振動・電流比較。",
+      "requires": [
+        "同期済み多変量観測",
+        "単位・欠測の定義"
+      ],
+      "limitations": "軸のスケール、選択バイアス、widgetの互換性に注意。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/marimo-team/gallery-examples/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。個別Notebook・データ・依存ライセンスは採用前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-gallery-embeddings",
+      "title": "Visualizing Embeddings",
+      "source_kind": "official_gallery",
+      "url": "https://github.com/marimo-team/gallery-examples/blob/main/notebooks/algorithms/visualizing-embeddings.py",
+      "evidence_url": "https://marimo.io/gallery",
+      "source_scope": "公式Galleryまたは公式リポジトリ一覧・リンク",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "多変量",
+        "クラスタ",
+        "異常パターン",
+        "embedding",
+        "cluster"
+      ],
+      "description": "低次元に表現した点を選択し、元のデータを探索。",
+      "application": "センサーや不良パターンの類似群を確認。",
+      "requires": [
+        "観測ID",
+        "特徴量または埋め込み"
+      ],
+      "limitations": "近接やクラスタは因果関係や異常の正解ではない。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/marimo-team/gallery-examples/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。個別Notebook・データ・依存ライセンスは採用前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-gallery-evoc",
+      "title": "Nested Clusters with EVoC",
+      "source_kind": "official_gallery",
+      "url": "https://github.com/koaning/notebooks/blob/main/evoc-fashion.py",
+      "evidence_url": "https://marimo.io/gallery",
+      "source_scope": "公式Gallery説明とリンク先ソースの存在",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "B",
+      "tags": [
+        "多変量",
+        "クラスタ",
+        "階層",
+        "evoc",
+        "treemap"
+      ],
+      "description": "階層クラスタを平行座標・ツリーマップで探索。",
+      "application": "不良モードの細分類や異常群の探索。",
+      "requires": [
+        "特徴量",
+        "十分な観測",
+        "評価用ラベルまたはレビュー"
+      ],
+      "limitations": "第三者リポジトリのライセンス・依存互換性未確認。分類結果を原因と断定しない。",
+      "license": {
+        "status": "not_checked",
+        "name": null,
+        "url": null,
+        "note": "参照リンクと独自要約のみ。コード転載・実行・導入前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-gallery-signal",
+      "title": "Signal Decomposition",
+      "source_kind": "official_gallery",
+      "url": "https://github.com/marimo-team/gallery-examples/blob/main/notebooks/education/signal_decomposition.py",
+      "evidence_url": "https://marimo.io/gallery",
+      "source_scope": "公式Galleryまたは公式リポジトリ一覧・リンク",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "時系列",
+        "周期",
+        "季節",
+        "信号",
+        "signal",
+        "decomposition"
+      ],
+      "description": "複雑な信号を解釈しやすい成分に分ける教育例。",
+      "application": "季節要因・周期性・設備信号の変動を探索。",
+      "requires": [
+        "等間隔の時系列または明示した再サンプリング規則"
+      ],
+      "limitations": "STL等の特定手法をこの例が実装すると断定しない。欠測・非定常性に注意。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/marimo-team/gallery-examples/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。個別Notebook・データ・依存ライセンスは採用前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-gallery-simpson",
+      "title": "Simpson's Paradox with PyMC",
+      "source_kind": "official_gallery",
+      "url": "https://github.com/marimo-team/gallery-examples/blob/main/notebooks/analysis/simpsons-paradox.py",
+      "evidence_url": "https://marimo.io/gallery",
+      "source_scope": "公式Galleryまたは公式リポジトリ一覧・リンク",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "交絡",
+        "品番構成",
+        "品質",
+        "歩留まり",
+        "simpson",
+        "confounding"
+      ],
+      "description": "交絡によって集約結果と層別結果の方向が変わる例。",
+      "application": "品番構成やレーンの違いと品質悪化を区別する。",
+      "requires": [
+        "層別キー",
+        "結果変数",
+        "比較期間",
+        "各層の分母"
+      ],
+      "limitations": "観察データの因果同定には別途仮定が必要。PyMCの追加導入は未検証。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/marimo-team/gallery-examples/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。個別Notebook・データ・依存ライセンスは採用前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-gallery-portfolio",
+      "title": "Portfolio Calculator",
+      "source_kind": "official_gallery",
+      "url": "https://github.com/marimo-team/gallery-examples/blob/main/notebooks/dashboard/portfolio.py",
+      "evidence_url": "https://marimo.io/gallery",
+      "source_scope": "公式Galleryまたは公式リポジトリ一覧・リンク",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "シミュレーション",
+        "条件変更",
+        "操作",
+        "what-if",
+        "scenario"
+      ],
+      "description": "条件を操作しながら計算結果を比較する対話型分析アプリ。",
+      "application": "改善率・投入条件・シナリオ比較画面の操作パターン。",
+      "requires": [
+        "入力パラメータ",
+        "検証済み計算エンジン"
+      ],
+      "limitations": "金融計算そのものは採用しない。既存の製造モデルと接続する。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/marimo-team/gallery-examples/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。個別Notebook・データ・依存ライセンスは採用前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-gallery-evolution",
+      "title": "Evolutionary Strategies",
+      "source_kind": "official_gallery",
+      "url": "https://github.com/marimo-team/gallery-examples/blob/main/notebooks/algorithms/evolutionary-strategies.py",
+      "evidence_url": "https://marimo.io/gallery",
+      "source_scope": "公式Galleryまたは公式リポジトリ一覧・リンク",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "B",
+      "tags": [
+        "最適化",
+        "探索",
+        "GA",
+        "optimization",
+        "evolution"
+      ],
+      "description": "進化戦略による探索をインタラクティブに説明する教育例。",
+      "application": "GA・Optunaなど既存計画エンジンの探索履歴を説明。",
+      "requires": [
+        "試行ID",
+        "目的値",
+        "制約違反",
+        "探索条件"
+      ],
+      "limitations": "教育例のアルゴリズムを本番計画モデルに置き換えない。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/marimo-team/gallery-examples/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。個別Notebook・データ・依存ライセンスは採用前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-gallery-edgedraw",
+      "title": "EdgeDraw",
+      "source_kind": "official_gallery",
+      "url": "https://github.com/marimo-team/gallery-examples/blob/main/notebooks/wigglystuff/edgedraw.py",
+      "evidence_url": "https://marimo.io/gallery",
+      "source_scope": "公式Galleryまたは公式リポジトリ一覧・リンク",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "工程",
+        "依存関係",
+        "工程フロー",
+        "グラフ",
+        "graph",
+        "process"
+      ],
+      "description": "ノードの間に辺を描くカスタムwidget。",
+      "application": "工程依存関係・4M因果仮説の手動編集。",
+      "requires": [
+        "ノードID",
+        "有向辺",
+        "工程定義"
+      ],
+      "limitations": "公式Galleryのリンクを確認。個別ソース本文取得不可。グラフの妥当性・循環・widget互換性の検証が必要。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/marimo-team/gallery-examples/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。個別Notebook・データ・依存ライセンスは採用前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-gallery-ode",
+      "title": "ODE Solver",
+      "source_kind": "official_gallery",
+      "url": "https://github.com/marimo-team/gallery-examples/blob/main/notebooks/math/ode-solver.py",
+      "evidence_url": "https://marimo.io/gallery",
+      "source_scope": "公式Galleryまたは公式リポジトリ一覧・リンク",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "B",
+      "tags": [
+        "シミュレーション",
+        "物理",
+        "条件変更",
+        "ode",
+        "simulation"
+      ],
+      "description": "初期条件を動かして解曲線と方向場を比較する教育例。",
+      "application": "既存物理モデルの初期条件・結果表示の参考。",
+      "requires": [
+        "検証済みモデル",
+        "初期条件",
+        "単位"
+      ],
+      "limitations": "対象工程をODEで表せることは未確認。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/marimo-team/gallery-examples/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。個別Notebook・データ・依存ライセンスは採用前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-gallery-sql",
+      "title": "SQL Interpolation",
+      "source_kind": "official_gallery",
+      "url": "https://github.com/marimo-team/gallery-examples/blob/main/notebooks/sql/interpolate.py",
+      "evidence_url": "https://marimo.io/gallery",
+      "source_scope": "公式Galleryまたは公式リポジトリ一覧・リンク",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "SQL",
+        "データ取得",
+        "絞り込み",
+        "iceberg",
+        "query"
+      ],
+      "description": "UI条件をSQLクエリに反映するNotebook例。",
+      "application": "日付・設備・品番などの条件で許可済みの実績を取得。",
+      "requires": [
+        "許可済み読み取りコネクタ",
+        "型付きパラメータ",
+        "クエリ制限"
+      ],
+      "limitations": "任意SQLの実行や文字列連結を本番に持ち込まない。認可・バインド・行数制限が必要。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/marimo-team/gallery-examples/blob/main/LICENSE",
+        "note": "リポジトリのライセンス。個別Notebook・データ・依存ライセンスは採用前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-exasol-process",
+      "title": "Exasol Process Mining Demonstrator",
+      "source_kind": "public_implementation",
+      "url": "https://github.com/exasol-labs/exasol-labs-ai-process-mining",
+      "evidence_url": "https://www.exasol.com/blog/process-mining-with-exasol/",
+      "source_scope": "公開README（pre-alpha、依存、MIT表記）と企業記事",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "工程",
+        "遅延",
+        "滞留",
+        "ボトルネック",
+        "イベントログ",
+        "process mining",
+        "lead time",
+        "wip"
+      ],
+      "description": "DB上のイベントをライブクエリで分析する実験的デモ。marimo・Ibis・Polars・Altair・LLM関連依存を使用。",
+      "application": "3日程度のLTを持つ工程で投入・加工・手直し・完了の滞留を調査。",
+      "requires": [
+        "case/order ID",
+        "activity",
+        "event timestamp",
+        "工程・設備ID",
+        "完了/未完了の定義"
+      ],
+      "limitations": "pre-alpha。既知UI不具合あり。Exasol/LLM接続をコピーしない。社内データの権限・欠測・未完了イベントを確認。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/exasol-labs/exasol-labs-ai-process-mining/blob/main/LICENSE.txt",
+        "note": "READMEの表記。第三者依存と利用条件は別途確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-case-dnb",
+      "title": "DNB Cyber Defense Center",
+      "source_kind": "case_study",
+      "url": "https://marimo.io/blog/case-study-dnb",
+      "evidence_url": "https://marimo.io/blog/case-study-dnb",
+      "source_scope": "2025-10-14公式導入事例",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "異常",
+        "原因調査",
+        "調査履歴",
+        "iceberg",
+        "incident",
+        "runbook"
+      ],
+      "description": "検知ルールに調査Notebookを対応づけ、調査結果を共有リポジトリに蓄積する運用事例。",
+      "application": "設備異常・出荷遅延に対して調査テンプレートを起動し、根拠を残す。",
+      "requires": [
+        "アラートID",
+        "検知ルール版",
+        "調査対象データ",
+        "担当者レビュー"
+      ],
+      "limitations": "セキュリティ領域の事例。自動プロビジョニングは構想と区別する。実装・性能を流用しない。",
+      "license": {
+        "status": "case_study_only",
+        "name": null,
+        "url": null,
+        "note": "企業事例の公開記事のみ参照。公開実装やコード再利用権を意味しない。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-case-vodacom",
+      "title": "Vodacom Operational Intelligence",
+      "source_kind": "case_study",
+      "url": "https://marimo.io/blog/case-study-vodacom",
+      "evidence_url": "https://marimo.io/blog/case-study-vodacom",
+      "source_scope": "2026-06-17公式導入事例",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "設備",
+        "異常検知",
+        "改善優先順位",
+        "意思決定",
+        "telemetry",
+        "operations"
+      ],
+      "description": "通信拠点のテレメトリから運用改善・設備計画を支援する内部アプリの事例。",
+      "application": "工場・設備別の異常と改善優先度を可視化。",
+      "requires": [
+        "設備マスタ",
+        "時系列測定",
+        "運用条件",
+        "施策の評価基準"
+      ],
+      "limitations": "事例記事の紹介であり製造現場で同じ効果が出る証拠ではない。",
+      "license": {
+        "status": "case_study_only",
+        "name": null,
+        "url": null,
+        "note": "企業事例の公開記事のみ参照。公開実装やコード再利用権を意味しない。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-case-mikmak",
+      "title": "MIKMAK Experiment Review",
+      "source_kind": "case_study",
+      "url": "https://molab.marimo.io/blog/case-study-hackathons",
+      "evidence_url": "https://molab.marimo.io/blog/case-study-hackathons",
+      "source_scope": "2026-10-20公式事例",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "改善実験",
+        "シミュレーション",
+        "人間承認",
+        "実験履歴",
+        "experiment",
+        "human-in-the-loop"
+      ],
+      "description": "AIが実験条件を提案し、科学者が承認と実行開始を行い、結果をレビューするハッカソン事例。",
+      "application": "改善施策の候補・シミュレーション結果・承認を一つの画面にする。",
+      "requires": [
+        "実験ID",
+        "条件",
+        "承認記録",
+        "実行結果",
+        "評価指標"
+      ],
+      "limitations": "実機への自動指示は対象外。元事例でも人間が実行開始。安全審査を別に行う。",
+      "license": {
+        "status": "case_study_only",
+        "name": null,
+        "url": null,
+        "note": "企業事例の公開記事のみ参照。公開実装やコード再利用権を意味しない。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-case-acto",
+      "title": "Acto Result Review / Task Studio",
+      "source_kind": "case_study",
+      "url": "https://molab.marimo.io/blog/case-study-acto",
+      "evidence_url": "https://molab.marimo.io/blog/case-study-acto",
+      "source_scope": "2026-10-09公式事例",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "AI評価",
+        "レビュー",
+        "根拠",
+        "承認",
+        "verifier",
+        "evaluation"
+      ],
+      "description": "AIの成果・実行証拠・自動評価と専門家の判定を別々に保持し、評価条件の改善に利用。",
+      "application": "分析の正しさだけでなく、データ契約・根拠・再現性・業務適合性を検収。",
+      "requires": [
+        "実行ID",
+        "期待結果",
+        "検証結果",
+        "専門家の判定と根拠"
+      ],
+      "limitations": "自動評価が通ることと業務上正しいことを区別する。実例は評価・レビューであり自動学習ではない。",
+      "license": {
+        "status": "case_study_only",
+        "name": null,
+        "url": null,
+        "note": "企業事例の公開記事のみ参照。公開実装やコード再利用権を意味しない。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-yohou",
+      "title": "Yohou Time Series Examples",
+      "source_kind": "public_examples",
+      "url": "https://yohou.readthedocs.io/en/latest/pages/examples/",
+      "evidence_url": "https://yohou.readthedocs.io/en/latest/pages/examples/",
+      "source_scope": "公開Examplesの検索取得本文。直接取得は今回失敗。",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "時系列",
+        "予測",
+        "時系列交差検証",
+        "lag",
+        "forecast",
+        "walk-forward"
+      ],
+      "description": "時系列予測・ウォークフォワード評価・外生特徴量のNotebook集。",
+      "application": "LTや生産実績の変動を時系列で検証。",
+      "requires": [
+        "時刻順データ",
+        "予測時点",
+        "外生変数の利用可能時点",
+        "評価分割"
+      ],
+      "limitations": "依存互換性・ライセンス・個別分析手法は未確認。未来情報漏洩を防止。",
+      "license": {
+        "status": "not_checked",
+        "name": null,
+        "url": null,
+        "note": "参照リンクと独自要約のみ。コード転載・実行・導入前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-pyrca",
+      "title": "Salesforce PyRCA",
+      "source_kind": "public_library",
+      "url": "https://github.com/salesforce/PyRCA",
+      "evidence_url": "https://github.com/salesforce/PyRCA/blob/main/setup.py",
+      "source_scope": "READMEとsetup.pyの記載",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "原因調査",
+        "根本原因",
+        "時系列",
+        "依存関係",
+        "rca",
+        "causal graph"
+      ],
+      "description": "メトリックベースのRCAと依存・因果グラフを利用した候補推定ライブラリ。",
+      "application": "工程の異常伝播や4M変化と品質・遅延の関連を候補として整理。",
+      "requires": [
+        "同期されたメトリック",
+        "検知イベント",
+        "工程依存関係",
+        "原因のレビュー"
+      ],
+      "limitations": "公開setup.pyはscikit-learn<1.2を指定。現行Python/NumPy環境との互換性を仮定しない。相関・グラフ仮定は原因の証明ではない。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "BSD-3-Clause",
+        "url": "https://github.com/salesforce/PyRCA/blob/main/LICENSE",
+        "note": "公開README/setup.pyの表記。依存は別途確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-dowhy-attribution",
+      "title": "DoWhy Root Cause, Anomaly, and Distribution Change",
+      "source_kind": "public_tutorial",
+      "url": "https://p-shekhar.github.io/notebooks/tutorials/dowhy/13_root_cause_anomaly_and_distribution_change.html",
+      "evidence_url": "https://p-shekhar.github.io/notebooks/tutorials/dowhy/13_root_cause_anomaly_and_distribution_change.html",
+      "source_scope": "公開チュートリアル本文",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "原因調査",
+        "因果",
+        "分布変化",
+        "4M",
+        "dowhy",
+        "attribution"
+      ],
+      "description": "構造的因果モデルを仮定し、個別異常と分布変化の寄与を区別する合成データ教材。",
+      "application": "不良率悪化に関する仮説と集団分布変化の調査を分ける。",
+      "requires": [
+        "妥当性をレビューした因果グラフ",
+        "基準期間と変化後期間",
+        "識別仮定"
+      ],
+      "limitations": "教育用合成例。グラフやモデルの誤りに依存。原因確定や自動制御に使わない。",
+      "license": {
+        "status": "not_checked",
+        "name": null,
+        "url": null,
+        "note": "参照リンクと独自要約のみ。コード転載・実行・導入前に確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-planning-frepple-editor",
+      "title": "frePPLe Production Plan Editor",
+      "source_kind": "official_documentation",
+      "url": "https://frepple.com/docs/current/user-interface/plan-analysis/plan-editor.html",
+      "evidence_url": "https://frepple.com/docs/current/user-interface/plan-analysis/plan-editor.html",
+      "source_scope": "公式Plan Editor文書（Enterprise/Cloud限定、編集・再計画・色分け）",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "設備",
+        "計画変更",
+        "再計画",
+        "gantt",
+        "reschedule"
+      ],
+      "description": "資源・受注・在庫を軸に計画を表示し、製造オーダーの移動、代替資源の選択や受注の再計画を扱う画面。",
+      "application": "設備別計画の比較、納期・資源制約を確認する編集候補UI。",
+      "requires": [
+        "版付き計画",
+        "オーダーID",
+        "資源と適格設備",
+        "開始・終了",
+        "計画状態"
+      ],
+      "limitations": "商用画面の設計参考。ドラッグ操作を制約の充足や再計画成功と同一視しない。",
+      "license": {
+        "status": "not_checked",
+        "name": null,
+        "url": null,
+        "note": "公式画面資料を参照するのみ。Plan EditorはEnterprise/Cloud版限定。 コード・素材を転載せず、採用する版と利用条件を別途確認する。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-planning-frepple-demand",
+      "title": "frePPLe Demand Gantt",
+      "source_kind": "official_documentation",
+      "url": "https://frepple.com/docs/current/user-interface/plan-analysis/demand-gantt-report.html",
+      "evidence_url": "https://frepple.com/docs/current/user-interface/plan-analysis/demand-gantt-report.html",
+      "source_scope": "公式Demand Ganttのフィールド説明",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "出荷遅延",
+        "調達",
+        "在庫",
+        "工程",
+        "peg",
+        "order tracking"
+      ],
+      "description": "受注に対応する調達、製造、拠点間移動、配送までの計画を追跡し、現在時刻と納期を表示する例。",
+      "application": "納期から逆引きして、どの工程や材料の遅れが対象オーダーへ影響するか調査する。",
+      "requires": [
+        "受注明細ID",
+        "供給割当量",
+        "製造/購買/移動/出荷ID",
+        "供給経路",
+        "納期"
+      ],
+      "limitations": "多対多の供給割当を二重計上しない。工程経路だけから実際の因果関係を確定しない。",
+      "license": {
+        "status": "not_checked",
+        "name": null,
+        "url": null,
+        "note": "公式画面資料を参照するのみ。対象機能の版・提供条件は未確認。 コード・素材を転載せず、採用する版と利用条件を別途確認する。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-planning-frepple-resource",
+      "title": "frePPLe Resource Report",
+      "source_kind": "official_documentation",
+      "url": "https://frepple.com/docs/current/user-interface/plan-analysis/resource-report.html",
+      "evidence_url": "https://frepple.com/docs/current/user-interface/plan-analysis/resource-report.html",
+      "source_scope": "公式Resource Report（稼働可能時間・段取り・負荷・稼働率）",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "設備負荷",
+        "能力",
+        "ボトルネック",
+        "capacity",
+        "utilization"
+      ],
+      "description": "期間バケットごとの資源可用量と計画負荷を確認する報告画面。",
+      "application": "設備・ライン・シフト別の能力不足の可視化。",
+      "requires": [
+        "資源ID",
+        "稼働カレンダー",
+        "計画割当",
+        "段取り",
+        "集計時間単位"
+      ],
+      "limitations": "負荷、段取り、可用時間の定義を契約化する。可用量ゼロの比率は判定不能とし、100%を超える負荷を隠さない。",
+      "license": {
+        "status": "not_checked",
+        "name": null,
+        "url": null,
+        "note": "公式画面資料を参照するのみ。対象機能の版・提供条件は未確認。 コード・素材を転載せず、採用する版と利用条件を別途確認する。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-planning-frepple-inventory",
+      "title": "frePPLe Inventory Report",
+      "source_kind": "official_documentation",
+      "url": "https://frepple.com/docs/current/user-interface/plan-analysis/inventory-report.html",
+      "evidence_url": "https://frepple.com/docs/current/user-interface/plan-analysis/inventory-report.html",
+      "source_scope": "公式Inventory Reportの在庫推移と収支式の説明",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "在庫",
+        "欠品",
+        "安全在庫",
+        "調達",
+        "inventory",
+        "stockout"
+      ],
+      "description": "品目・拠点・期間バケット別の開始在庫、供給、消費、終了在庫を示す報告画面。",
+      "application": "生産計画と部材不足・在庫推移をつないで出荷判定を調べる。",
+      "requires": [
+        "期首在庫",
+        "時刻付き入出庫計画",
+        "品目・拠点ID",
+        "数量単位",
+        "安全在庫"
+      ],
+      "limitations": "未確定と確定の供給を分ける。期間内の欠品を日末在庫だけで見落とさない。",
+      "license": {
+        "status": "not_checked",
+        "name": null,
+        "url": null,
+        "note": "公式画面資料を参照するのみ。対象機能の版・提供条件は未確認。 コード・素材を転載せず、採用する版と利用条件を別途確認する。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-planning-pyjobshop-flexible",
+      "title": "PyJobShop Flexible Job Shop",
+      "source_kind": "public_examples",
+      "url": "https://pyjobshop.org/stable/examples/flexible_job_shop.html",
+      "evidence_url": "https://pyjobshop.org/stable/examples/flexible_job_shop.html",
+      "source_scope": "公式Notebookの柔軟ジョブショップ問題、モデル構成、解と設備ガントの例",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "数理最適化",
+        "代替設備",
+        "fjsp",
+        "job shop",
+        "optimization"
+      ],
+      "description": "ジョブ内順序と設備候補ごとの処理時間を指定して解を求め、設備別ガントチャートを表示する教材。",
+      "application": "既存GA・数理最適化の設備割当と工程順序の検証・表示。",
+      "requires": [
+        "オーダーと工程ID",
+        "前後関係",
+        "適格設備",
+        "処理時間",
+        "目的関数"
+      ],
+      "limitations": "例の最適性は教材の設定に限る。既存計算エンジンの置換や依存導入は行わない。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/PyJobShop/PyJobShop/blob/main/LICENSE.md",
+        "note": "ライブラリのリポジトリ表記。使用ソルバー・データ・依存関係は採用前に別途確認する。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-planning-pyjobshop-breaks",
+      "title": "PyJobShop Resource Breaks",
+      "source_kind": "public_examples",
+      "url": "https://pyjobshop.org/stable/examples/breaks.html",
+      "evidence_url": "https://pyjobshop.org/stable/examples/breaks.html",
+      "source_scope": "公式Notebookの資源非稼働時間、中断可否と作業者可用性の例",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "設備停止",
+        "シフト",
+        "作業者",
+        "カレンダー",
+        "breaks",
+        "calendar"
+      ],
+      "description": "非稼働区間のある資源と、処理の中断可否・作業者の利用可能性をモデル化する例。",
+      "application": "メンテナンスや勤務時間に対応する計画の制約設計。",
+      "requires": [
+        "稼働カレンダー",
+        "停止区間",
+        "処理中断可否",
+        "作業者・設備割当"
+      ],
+      "limitations": "休止可能な工程と連続運転必須の工程を区別する。モデル化と実設備の条件一致を別途確認。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/PyJobShop/PyJobShop/blob/main/LICENSE.md",
+        "note": "ライブラリのリポジトリ表記。使用ソルバー・データ・依存関係は採用前に別途確認する。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-planning-pyjobshop-setup",
+      "title": "PyJobShop Quick Examples / Setup",
+      "source_kind": "public_examples",
+      "url": "https://pyjobshop.org/stable/examples/quick_examples.html",
+      "evidence_url": "https://pyjobshop.org/stable/examples/quick_examples.html",
+      "source_scope": "公式Quick Examplesの順序依存段取り時間の節",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "段取り",
+        "品番切替",
+        "設備",
+        "setup",
+        "sequence dependent"
+      ],
+      "description": "前後のタスクと設備により段取り時間が変わるスケジュールのモデル例。",
+      "application": "品番変更・洗浄・治具交換を含む計画案の比較。",
+      "requires": [
+        "設備別の品番遷移",
+        "段取り時間",
+        "初期設定状態",
+        "処理順序"
+      ],
+      "limitations": "初期・終端段取りと工程固有条件に注意。ソルバーや時間制限で解の品質が変わる。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/PyJobShop/PyJobShop/blob/main/LICENSE.md",
+        "note": "ライブラリのリポジトリ表記。使用ソルバー・データ・依存関係は採用前に別途確認する。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-planning-ortools-jobshop",
+      "title": "Google OR-Tools Job Shop",
+      "source_kind": "public_tutorial",
+      "url": "https://developers.google.com/optimization/scheduling/job_shop?hl=en",
+      "evidence_url": "https://developers.google.com/optimization/scheduling/job_shop?hl=en",
+      "source_scope": "Google公式のジョブショップ制約プログラミング教材",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "数理最適化",
+        "工程順序",
+        "排他制約",
+        "cp-sat",
+        "job shop"
+      ],
+      "description": "各工程の開始終了を変数とし、先行制約・設備の重複禁止を設定してメイクスパンを最小化する基本例。",
+      "application": "既存計画の実行可能性検証と計画修正の制約設計。",
+      "requires": [
+        "工程順序",
+        "設備ID",
+        "処理時間",
+        "目的関数"
+      ],
+      "limitations": "メイクスパンと納期遅延は別目的。教材の解を実工場の最適解としない。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "Apache-2.0",
+        "url": "https://github.com/google/or-tools/blob/stable/LICENSE",
+        "note": "OR-Tools本体のライセンス。教材・追加依存の利用条件は別途確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-planning-plotly-timeline",
+      "title": "Plotly Express Timeline",
+      "source_kind": "public_tutorial",
+      "url": "https://plotly.com/python/gantt/",
+      "evidence_url": "https://plotly.com/python/gantt/",
+      "source_scope": "公式Gantt Charts文書のpx.timeline（開始・終了、行・色）",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "S",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "計画実績",
+        "設備別",
+        "plotly",
+        "gantt",
+        "timeline"
+      ],
+      "description": "開始・終了時刻を横棒で表現するpx.timelineの公式コード例。",
+      "application": "既存Plotlyの可視化層で設備別、オーダー別、計画と実績を表示する第一候補。",
+      "requires": [
+        "工程実行ID",
+        "資源/オーダーID",
+        "開始・終了",
+        "区間区分",
+        "時刻基準"
+      ],
+      "limitations": "描画ライブラリでありスケジューラーではない。現行ロック版でガントのPrepared/Lens動作は未検証。",
+      "license": {
+        "status": "repository_license_identified",
+        "name": "MIT",
+        "url": "https://github.com/plotly/plotly.py/blob/main/LICENSE.txt",
+        "note": "plotly.pyのコードライセンス。文書・素材・依存は別途確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    },
+    {
+      "id": "ref-planning-svar-gantt",
+      "title": "SVAR React Gantt",
+      "source_kind": "official_documentation",
+      "url": "https://docs.svar.dev/react/gantt/overview/",
+      "evidence_url": "https://docs.svar.dev/react/gantt/overview/",
+      "source_scope": "公式Overview/InstallationのOSS/PRO機能とライセンスの区分",
+      "checked_on": "2026-12-19",
+      "status": "reference_only",
+      "priority": "A",
+      "tags": [
+        "生産計画",
+        "production planning",
+        "ガントチャート",
+        "React",
+        "計画編集",
+        "依存関係",
+        "baseline",
+        "gantt"
+      ],
+      "description": "React上のタスク・依存関係表示とドラッグ編集の部品。",
+      "application": "Studio生成Reactで、変更要求を作成する対話型計画画面の候補。",
+      "requires": [
+        "安定タスクID",
+        "版付き計画",
+        "依存関係",
+        "型付き変更要求"
+      ],
+      "limitations": "組み込みベースライン・クリティカルパス・自動スケジュール・資源管理等はPRO機能。OSSで同等機能が使えるとは仮定しない。採用時にPrepared互換性を確認する。",
+      "license": {
+        "status": "edition_license_identified",
+        "name": "MIT (OSS core) / Commercial (PRO)",
+        "url": "https://docs.svar.dev/react/gantt/getting-started/installation/",
+        "note": "@svar-ui/react-ganttがOSS、@svar/react-ganttがPRO。導入時に機能・契約・版を再確認。"
+      },
+      "compatibility": "not_tested",
+      "execution_allowed": false
+    }
+  ]
+}
