@@ -5,6 +5,7 @@ import MonitoringPanel from "./MonitoringPanel.jsx";
 import TemplatePanel from "./TemplatePanel.jsx";
 import LiveWorkbench from "./LiveWorkbench.jsx";
 import InvestigationPanel from "./InvestigationPanel.jsx";
+import AnalysisThreads from "./AnalysisThreads.jsx";
 
 const tabs = {dashboard:"分析画面",report:"レポート",slides:"スライド"};
 const dimensions = {equipment:"設備別",product:"品番別",lane:"レーン別"};
@@ -112,6 +113,7 @@ function App() {
         {!measurement&&<div className="examples"><button type="button" disabled={loading} onClick={()=>setPrompt("設備別にAuto Researchで分析手法を比較して")}>Auto Research</button><button type="button" disabled={loading} onClick={()=>setPrompt("設備別に日次異常検知して深掘り")}>異常検知</button><button type="button" disabled={loading} onClick={()=>setPrompt("生産未達を自動探索して深掘り")}>自動探索</button><button type="button" disabled={loading} onClick={()=>setPrompt("設備別に生産未達の50%を回復するシミュレーション")}>モック改善実験</button><button type="button" disabled={loading} onClick={()=>setPrompt("品番別に未達を30%回復するシミュレーション")}>品番別30%</button><button type="button" disabled={loading} onClick={()=>setPrompt("設備別の予実分析に戻して")}>予実分析</button></div>}
         {measurement&&<LiveWorkbench key={"live-"+projectId} projectId={projectId} activeRun={activeRun} api={api} busy={busy} loading={loading} onRun={run=>load(projectId,run.analysis_id)}/>}
         {measurement&&<TemplatePanel key={"templates-"+projectId} projectId={projectId} activeRun={activeRun} api={api} busy={busy} loading={loading} onRun={run=>load(projectId,run.analysis_id)}/>}
+        <AnalysisThreads key={"threads-"+projectId} runs={detail.runs} activeRun={activeRun} labelPlan={labelPlan} onChoose={chooseRun} disabled={loading}/>
         <div className="history"><h3>実行履歴 <small>{detail.runs.length}件</small></h3>
           {detail.runs.map(run=><button key={run.analysis_id} type="button" disabled={loading} className={"history-item "+(activeRun?.analysis_id===run.analysis_id?"chosen":"")} onClick={()=>chooseRun(run)}><b>{labelPlan(run.result.plan)} · {run.prompt}</b><small>{run.analysis_id.slice(0,8)} {run.parent_analysis_id?"← "+run.parent_analysis_id.slice(0,8):"· 初回分析"}{run.lineage?.source==="lens_import"?" · Lens修正版":run.lineage?.source==="template"?" · テンプレート版 "+run.lineage.template_id.slice(0,8):""}</small></button>)}
         </div>
