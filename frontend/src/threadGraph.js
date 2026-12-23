@@ -16,12 +16,13 @@ export function buildThreadGraph(runs, activeId, labelPlan) {
   const pending = new Map();
   for (const run of ordered) {
     const id = run.analysis_id;
-    const parentId = run.parent_analysis_id;
+    const replay=run.origin?.kind==="replay";
+    const parentId = run.parent_analysis_id || (replay?run.origin.source_id:null);
     const parent = records.get(parentId);
     const digest = run.result?.data_sha256;
     const parentDigest = parent?.result?.data_sha256;
     if (!parentId) pending.set(id, 0);
-    else if (!parent || parentId === id || (digest && parentDigest && digest !== parentDigest)) {
+    else if (!parent || parentId === id || (replay ? (!digest||!parentDigest||run.origin.source_data_sha256!==parentDigest||digest===parentDigest||!!run.parent_analysis_id) : (digest && parentDigest && digest !== parentDigest))) {
       warnings.push("invalid-parent:" + id);
       pending.set(id, 0);
     } else {
@@ -37,7 +38,9 @@ export function buildThreadGraph(runs, activeId, labelPlan) {
     const id = queue[i];
     for (const child of children.get(id)) {
       depth.set(child, depth.get(id)+1);
-      edges.push({id:id+":"+child,source:id,target:child,type:"smoothstep",selectable:false});
+      const replay=records.get(child).origin?.kind==="replay";
+      edges.push({id:id+":"+child,source:id,target:child,type:"smoothstep",selectable:false,
+        ...(replay?{label:"別データ",style:{strokeDasharray:"5 4",stroke:"#167e80"}}:{})});
       pending.set(child, 0);
       queue.push(child);
     }
@@ -56,7 +59,7 @@ export function buildThreadGraph(runs, activeId, labelPlan) {
     const row = positions.get(column) ?? 0;
     positions.set(column, row+1);
     const chosen = id === activeId;
-    const label = labelPlan(run.result?.plan);
+    const label = (run.origin?.kind==="monitor"?"監視起点 · ":run.origin?.kind==="replay"?"再実行 · ":"")+labelPlan(run.result?.plan);
     const prompt = String(run.prompt ?? "");
     return {
       id, position:{x:column*264,y:row*105},

@@ -5,7 +5,7 @@ import importlib.metadata as md
 from shared.investigation_contracts import DatasetContext,Analyze,Evidence
 from shared.contracts import AnalysisPlan
 from examples.mock_simulator import load_history_rows,load_rows,describe,simulate
-from examples.history_fixture import make_history
+from examples.history_fixture import make_history,known_dated_history
 from examples.measurement_contracts import MeasurementBundle
 from examples.measurement_fixture import fixture_bytes
 from examples.measurement_engine import research_measurements,CATALOG
@@ -50,8 +50,8 @@ def snapshot_context(repo,pid,aid):
                     "sensors.sample_id","sensors.temperature_c","sensors.vibration_mm_s","sensors.current_a"],
             unavailable=["品番・材料ロットとの結合キー","不良モード","手直し率・復旧時間","設備停止理由","工程イベント・納期"])
     else:
-        if data!=make_history((ROOT/"examples"/"sample.csv").read_bytes()):
-            raise ValueError("Only the fixed dated production fixture is supported")
+        if not known_dated_history(data,ROOT):
+            raise ValueError("Only the fixed dated production fixtures are supported")
         rows=load_history_rows(data)
         ctx=DatasetContext(source_analysis_id=aid,kind="production",data_sha256=digest,
             as_of=max(r["date"] for r in rows),records={"production":len(rows)},

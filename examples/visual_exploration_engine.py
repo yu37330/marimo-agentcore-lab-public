@@ -4,7 +4,7 @@ from pathlib import Path
 import math
 import re
 from typing import Literal
-from examples.history_fixture import make_history
+from examples.history_fixture import make_history,known_dated_history
 from examples.mock_simulator import load_history_rows
 from examples.measurement_contracts import MeasurementBundle
 from examples.measurement_fixture import fixture_bytes
@@ -53,7 +53,7 @@ def project_table(data: bytes, table: Table):
     else:
         sample = (ROOT / "examples" / "sample.csv").read_bytes()
         known = {sample.replace(b"\r\n", b"\n"), make_history(sample)}
-        if data.replace(b"\r\n", b"\n") not in known:
+        if data.replace(b"\r\n", b"\n") not in known and not known_dated_history(data,ROOT):
             raise ValueError("Unknown production fixture")
         rows = load_history_rows(data)
         for row in rows:

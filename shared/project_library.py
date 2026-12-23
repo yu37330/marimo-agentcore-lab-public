@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from shared.contracts import (
-    Bookmark, BookmarkCreate, Project, ProjectDetail, ProjectRunRequest, RunRecord, AnalysisResult, RevisionLineage
+    Bookmark, BookmarkCreate, Project, ProjectDetail, ProjectRunRequest, RunRecord, AnalysisResult, RevisionLineage, RunOrigin
 )
 from shared.storage import Store
 
@@ -48,7 +48,7 @@ class ProjectLibrary:
             bookmarks=sorted(bookmarks, key=lambda x:(x.created_at, str(x.bookmark_id)), reverse=True),
         )
 
-    def record_run(self, project_id: UUID, request: ProjectRunRequest, result: AnalysisResult, *, lineage: RevisionLineage | None=None) -> RunRecord:
+    def record_run(self, project_id: UUID, request: ProjectRunRequest, result: AnalysisResult, *, lineage: RevisionLineage | None=None, origin: RunOrigin | None=None) -> RunRecord:
         self.project(project_id)
         if result.plan is None or result.data_sha256 is None:
             raise ValueError("Runtime did not return snapshot provenance")
@@ -60,10 +60,19 @@ class ProjectLibrary:
             parent = self.run(project_id, request.parent_analysis_id)
             if parent.result.data_sha256 != result.data_sha256:
                 raise ValueError("Follow-up analysis changed the input snapshot")
+        if origin:
+            if request.parent_analysis_id is not None or lineage or result.mode!="demo":
+                raise ValueError("Replay or monitor origin must be an independent local root")
+            if origin.kind=="replay":
+                source=self.run(project_id,origin.source_id)
+                if source.result.data_sha256!=origin.source_data_sha256 or source.result.plan!=result.plan or source.result.data_sha256==result.data_sha256:
+                    raise ValueError("Replay provenance mismatch")
+            elif origin.source_data_sha256!=result.data_sha256:
+                raise ValueError("Monitor provenance mismatch")
         record = RunRecord(
             project_id=project_id, analysis_id=result.analysis_id,
             parent_analysis_id=request.parent_analysis_id, prompt=request.prompt,
-            created_at=now(), result=result, lineage=lineage,
+            created_at=now(), result=result, lineage=lineage, origin=origin,
         )
         # 成功した実行だけ履歴へ登録する。失敗・未完了の生成物はライブラリに出さない。
         self._put(f"projects/{project_id}/runs/{record.analysis_id}.json", record)

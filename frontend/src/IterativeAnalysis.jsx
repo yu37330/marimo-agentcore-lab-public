@@ -1,4 +1,4 @@
-import React,{useState} from "react";
+import React,{useState,useEffect} from "react";
 
 export const iterationMethods={profile:"利用可能なデータの確認",production_summary:"対象日の生産予実集計",production_research:"生産未達 Auto Research",recovery:"未達回復の仮定計算",quality:"品質 p管理図",cycle:"サイクルタイム比較",sensor:"センサー PCA残差"};
 const measurementMethods=["profile","quality","cycle","sensor"], productionMethods=["profile","production_summary","production_research","recovery"];
@@ -67,8 +67,9 @@ function ReviewPlan({event,state,methods,hypotheses,disabled,available,dispatch,
     </>}
   </>
 }
-function ProposeForm({hypotheses,explorations,disabled,dispatch,previous}){
-  const [question,setQuestion]=useState(""),[hypothesis,setHypothesis]=useState(null);
+function ProposeForm({hypotheses,explorations,disabled,dispatch,previous,questionDraft}){
+  const [question,setQuestion]=useState(questionDraft?.text??""),[hypothesis,setHypothesis]=useState(null);
+  useEffect(()=>{if(questionDraft?.text)setQuestion(questionDraft.text)},[questionDraft?.id]);
   const [source,setSource]=useState("");
   function chooseSource(id){
     setSource(id);
@@ -89,7 +90,7 @@ function ProposeForm({hypotheses,explorations,disabled,dispatch,previous}){
     <button disabled={disabled||!question.trim()}>AIに分析計画を提案してもらう</button>
   </form>
 }
-export default function IterativeAnalysis({detail,disabled,dispatch,run}){
+export default function IterativeAnalysis({detail,disabled,dispatch,run,questionDraft}){
   const state=iterationState(detail.events);
   const hypotheses=detail.events.filter(e=>e.action.kind==="hypothesis");
   const methods=detail.investigation.dataset.kind==="measurements"?measurementMethods:productionMethods;
@@ -97,7 +98,7 @@ export default function IterativeAnalysis({detail,disabled,dispatch,run}){
     <p className="muted">固定モックが計画を提案 → 利用者が修正・承認 → marimoで検証 → 記録を残して次の分析へ。承認前にNotebookは実行しません。</p>
     {state.status==="running"?<p role="status">Notebook実行の開始記録があります。履歴を再読込してください。処理が中断した場合も自動再実行しません。</p>:
       ["pending","approved"].includes(state.status)?<ReviewPlan key={state.proposal.event_id+state.status} event={state.proposal} state={state} methods={methods} hypotheses={hypotheses} disabled={disabled} available={detail.iteration_export_available} dispatch={dispatch} run={run}/>:
-      <><p className="muted">{state.status==="rejected"?"前の計画は却下されました。":state.status==="failed"?"前の実行は失敗しました。新しい計画を作成してください。":state.status==="succeeded"?"前のNotebookは保存済みです。":""}</p><ProposeForm key={detail.revision} hypotheses={hypotheses} explorations={detail.events.filter(e=>e.action.kind==="attach_exploration"&&e.evidence)} disabled={disabled} dispatch={dispatch} previous={state.previous}/></>}
+      <><p className="muted">{state.status==="rejected"?"前の計画は却下されました。":state.status==="failed"?"前の実行は失敗しました。新しい計画を作成してください。":state.status==="succeeded"?"前のNotebookは保存済みです。":""}</p><ProposeForm key={detail.revision} hypotheses={hypotheses} explorations={detail.events.filter(e=>e.action.kind==="attach_exploration"&&e.evidence)} disabled={disabled} dispatch={dispatch} previous={state.previous} questionDraft={questionDraft}/></>}
   </div>
 }
 export function NotebookPreview({notebook,artifactOrigin}){

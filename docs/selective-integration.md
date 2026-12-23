@@ -32,6 +32,10 @@ Graphic Walkerのフィールド配置・色分け・フィルター・即時可
 
 機能を削らず、履歴・成果物・分析操作を分離し、共同分析は次の操作を優先するUIへ整理した。詳細は [Workspace UI](workspace-ui.md)。
 
+## Unified workspace (phases 1–5, local synthetic prototype)
+
+The four-region workspace connects the selected OSS capabilities, historical checkpoints, bounded visual commands, new synthetic data replay and monitoring handoff. See [Unified Workspace](unified-workspace.md).
+
 ## Upstream references
 
 - https://github.com/microsoft/data-formulator — Data Threads concept

@@ -100,3 +100,56 @@ aside h3{font-size:14px;margin:18px 0 8px}.field-label{display:block;color:#536b
   .workspace-shell .inv-subnav{flex-wrap:wrap}
   .workspace-shell .workspace-result-actions form{flex:1 1 100%}
 }
+
+
+/* 統合分析ワークスペース: 左の系譜と資産、右の可視化と対話。 */
+.unified-shell{display:grid;grid-template-columns:310px minmax(0,1fr);gap:12px;padding:12px;height:calc(100dvh - 60px);min-height:0;overflow:hidden}
+.unified-shell>.workspace-library{min-width:0;min-height:0;padding:14px;overflow-y:auto}
+.unified-center{display:grid;grid-template-rows:minmax(240px,var(--visual-height,52%)) auto minmax(0,1fr);gap:6px;min-height:0;min-width:0;overflow:hidden}
+.unified-center:has(.unified-dialogue[hidden]){grid-template-rows:minmax(0,1fr) auto}
+.unified-visual{min-width:0;min-height:0;display:flex}
+.unified-visual>.workspace-result{flex:1;min-width:0;min-height:0}
+.unified-divider{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:3px 10px;color:#617687;font-size:11px}
+.unified-divider label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.unified-divider input{width:140px;accent-color:#168082}
+.unified-dialogue{min-height:0;min-width:0;overflow:auto;border:1px solid #dce4ee;border-radius:9px;background:white;padding:12px}
+.unified-dialogue[hidden],.unified-dialogue [hidden]{display:none!important}
+.unified-dialogue-header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e4ebf1;padding-bottom:8px;margin-bottom:8px}
+.unified-dialogue-header h2{font-size:17px;margin:0}
+.unified-dialogue>.workspace-assistant{height:auto;padding:0;border:0;box-shadow:none;overflow:visible;background:transparent;min-width:0}
+.unified-dialogue .workspace-panel-heading{display:none}
+.unified-dialogue .workspace-assistant textarea[aria-label="分析指示"]{min-height:64px}
+.unified-composer{display:flex;align-items:flex-end;gap:8px;margin:8px 0}
+.unified-composer textarea{flex:1;min-width:0}
+.unified-composer button{width:auto;flex:0 0 auto;margin:0;white-space:nowrap}
+.unified-message{background:#edf7f4;color:#185d60;border-radius:6px;padding:10px;font-size:13px}
+.unified-dialogue .investigation-content{height:auto;overflow:visible;padding:4px;min-height:0;border:0;box-shadow:none}
+.unified-dialogue .inv-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,40%);gap:12px}
+.unified-dialogue .inv-next-actions{grid-column:2;grid-row:1;min-width:0}
+.unified-dialogue .inv-timeline{grid-column:1;grid-row:1;min-width:0}
+.unified-shell .thread-canvas{height:255px}
+.unified-shell .workspace-library pre{max-height:220px;overflow:auto;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+.current-analysis{border-top:1px solid #dce4ee;margin-top:12px;padding-top:10px}
+.current-analysis>button{display:block;text-align:left;width:100%;margin:5px 0;padding:8px 10px;font-size:12px}
+.current-analysis h3,.workspace-assets h3{font-size:14px;margin:8px 0}
+.workspace-assets{border-top:1px solid #dce4ee;border-bottom:1px solid #dce4ee;padding:10px 0;margin:12px 0}
+.workspace-assets input{width:100%;min-width:0;box-sizing:border-box;font-size:12px;padding:8px;border:1px solid #b8c9d8;border-radius:5px;background:white;color:#172a3b}
+.workspace-assets button{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+.asset-save{margin:10px 0;display:grid;gap:5px}
+.asset-entry{border:1px solid #dce4ee;border-radius:7px;padding:8px;margin:8px 0;overflow-wrap:anywhere;background:white}
+.asset-entry b,.asset-entry small{display:block;font-size:12px;margin-bottom:5px}
+.asset-replay{margin-top:10px;padding:8px;border:1px solid #b7d7d1;border-radius:7px;background:#f2f9f6;font-size:12px;overflow-wrap:anywhere}
+.asset-replay table{width:100%;font-size:11px;border-collapse:collapse}
+.asset-replay th,.asset-replay td{padding:4px;border-bottom:1px solid #dce4ee;text-align:left}
+.asset-diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+.asset-diff div{padding:6px;background:white;border-radius:5px}
+.asset-diff strong,.asset-diff small{display:block}
+.asset-diff strong{font-size:15px}
+.archive-view{padding:8px;border:1px solid #c6d6df;border-radius:7px;background:#f9fbfd}
+.archive-view h3{margin:0;font-size:15px}
+.unified-shell button:focus-visible,.unified-shell input:focus-visible,.unified-shell select:focus-visible,.unified-shell textarea:focus-visible,.unified-shell summary:focus-visible{outline:2px solid #168082;outline-offset:2px}
+@media(max-width:1150px){.unified-shell{grid-template-columns:252px minmax(0,1fr)}.unified-dialogue .inv-layout{grid-template-columns:minmax(0,1fr)}.unified-dialogue .inv-next-actions,.unified-dialogue .inv-timeline{grid-column:1;grid-row:auto}}
+@media(max-width:700px){.unified-shell{height:auto;display:flex;flex-direction:column;overflow:visible;padding:8px}.unified-shell>.workspace-library{max-height:none;overflow:visible}.unified-center,.unified-center:has(.unified-dialogue[hidden]){display:flex;flex-direction:column;overflow:visible}.unified-visual{min-height:62vh}.unified-visual>.workspace-result{min-height:62vh;height:auto}.unified-visual iframe{min-height:360px;height:62vh;flex:none}.unified-visual .explore-panel{overflow:visible}.unified-dialogue{overflow:visible}.unified-divider input{display:none}.unified-divider label{display:none}.unified-composer{flex-direction:column;align-items:stretch}.unified-dialogue .inv-subnav{flex-wrap:wrap}.unified-dialogue .inv-layout{display:block}.unified-shell .workspace-result-actions form{flex:1 1 100%}}
+
+/* 先に可視化を表示し、設定は直下で操作できるようにする。 */
+.unified-center,.unified-shell .current-analysis{background:transparent;padding:0}.unified-shell .thread-canvas{height:205px}.unified-visual .explore-svg{max-height:245px;min-height:160px}.unified-visual .explore-chart{margin-bottom:10px}.explore-config{border-top:1px solid #dce4ee;padding-top:6px}.unified-dialogue-header{position:sticky;top:-12px;background:white;z-index:2;padding-top:6px}.unified-visual .workspace-result-header .result-bar{padding:6px 0 4px}.unified-visual .explore-panel{padding:12px}.unified-visual .explore-heading h2{font-size:18px}

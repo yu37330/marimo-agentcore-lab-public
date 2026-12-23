@@ -35,7 +35,8 @@ def main(python, screenshot_dir=None):
                 page.locator(".history-item").filter(has_text="Saved analysis").click()
                 lib=page.locator(".workspace-library");tools=page.locator(".workspace-assistant")
                 result=page.locator(".workspace-result")
-                assert lib.bounding_box()["x"]<result.bounding_box()["x"]<tools.bounding_box()["x"]
+                assert lib.bounding_box()["x"]<result.bounding_box()["x"]
+                assert tools.bounding_box()["y"]>result.bounding_box()["y"]
                 assert result.bounding_box()["width"]>lib.bounding_box()["width"]
                 expect(page.get_by_label("分析指示",exact=True)).to_be_visible()
                 expect(page.locator(".analysis-progress")).to_be_visible()
@@ -50,10 +51,10 @@ def main(python, screenshot_dir=None):
                 page.get_by_label("縦軸",exact=True).select_option("attainment")
                 expect(page.get_by_test_id("explore-overall")).to_have_text("86.0667")
                 page.get_by_label("分析指示",exact=True).fill("設備Aの追加調査")
-                width=result.bounding_box()["width"]
+                height=result.bounding_box()["height"]
                 page.get_by_role("button",name="分析ツールを閉じる",exact=True).click()
                 expect(tools).not_to_be_visible()
-                assert result.bounding_box()["width"]>width+200
+                assert result.bounding_box()["height"]>height+100
                 expect(page.get_by_test_id("explore-overall")).to_have_text("86.0667")
                 if out:page.screenshot(path=str(out/"02-focus-mode.png"))
                 page.get_by_role("button",name="分析ツールを開く",exact=True).click()

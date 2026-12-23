@@ -114,7 +114,9 @@ def main(python):
                 # 実際のフィールドD&D操作を確認。
                 chip=page.locator(".explore-chip").filter(has_text="品番")
                 drop=page.locator(".explore-drop").filter(has=page.get_by_label("横軸",exact=True))
-                chip.drag_to(drop)
+                page.locator(".explore-fields").scroll_into_view_if_needed()
+                drop.scroll_into_view_if_needed()
+                chip.drag_to(drop,target_position={"x":12,"y":10})
                 expect(page.get_by_label("横軸",exact=True)).to_have_value("product")
                 expect(page.locator(".explore-values tbody tr")).to_have_count(3)
                 page.get_by_label("縦軸",exact=True).select_option("attainment")

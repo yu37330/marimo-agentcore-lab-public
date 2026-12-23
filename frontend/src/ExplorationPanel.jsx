@@ -1,4 +1,5 @@
-import React,{useEffect,useMemo,useState} from "react";
+import React,{useEffect,useMemo,useRef,useState} from "react";
+import {visualIntent} from "./visualIntent.js";
 import {AGG_LABELS,dimensionsOf,rawMeasures,metricsOf,filterOptions,grouped,scatter,defaultSpec} from "./explorationMath.js";
 import ExploreChart from "./ExploreChart.jsx";
 
@@ -41,9 +42,21 @@ function ValuesTable({result,spec,xLabel,yLabel}){
   </div>;
 }
 
-function Explorer({snapshot,onHandoff,initialSpec}){
+function Explorer({snapshot,onHandoff,initialSpec,onState,visualCommand,onVisualDone}){
   const {data,fields,table}=snapshot;
   const [spec,setSpec]=useState(()=>initialSpec??defaultSpec(table,fields));
+  const handled=useRef(null);
+  useEffect(()=>{
+    onState?.({analysis_id:snapshot.analysis_id,table,spec});
+  },[spec,snapshot.analysis_id,table]);
+  useEffect(()=>{
+    if(!visualCommand||handled.current===visualCommand.id)return;
+    handled.current=visualCommand.id;
+    try{
+      const next=visualIntent(visualCommand.text,snapshot,spec);
+      setSpec(next);onVisualDone?.("探索画面の軸・指標・フィルターを変更しました。元のNotebookは変更していません。");
+    }catch(e){onVisualDone?.(e.message)}
+  },[visualCommand?.id]);
   const dims=dimensionsOf(fields),raw=rawMeasures(fields),metrics=metricsOf(table,fields);
   const isScatter=spec.kind==="scatter", xOptions=isScatter?raw.filter(f=>f.fid!==spec.y):dims;
   const yOptions=isScatter?raw.filter(f=>f.fid!==spec.x):metrics;
@@ -73,6 +86,15 @@ function Explorer({snapshot,onHandoff,initialSpec}){
   }
   const chips=[...dims,...(isScatter?raw:metrics)];
   return <>
+    <div className="explore-summary">
+      <span>対象行 <strong>{result.selected}</strong> / {snapshot.row_count}</span>
+      {isScatter?<span>有効点 <strong>{result.values.length}</strong> · 欠測除外 {result.missing}</span>:
+       <span>{yLabel}（全対象行） <strong data-testid="explore-overall">{fmt(result.overall.value)}</strong>
+       <small> 有効 {result.overall.valid}/{result.overall.total}行</small></span>}
+    </div>
+    {spec.agg==="ratio"&&<p className="muted">比率は分子合計 ÷ 分母合計 × 100。行単位の比率の平均ではありません。分母ゼロは判定不能です。</p>}
+    <ExploreChart result={result} spec={spec} xLabel={xLabel} yLabel={yLabel}/>
+    <div className="explore-config">
     <div className="explore-chartswitch" aria-label="グラフの種類">
       {Object.entries({bar:"棒グラフ",line:"折れ線",scatter:"散布図"}).map(([kind,label])=>
        <button type="button" key={kind} className={spec.kind===kind?"active":""} disabled={kind==="scatter"&&raw.length<2}
@@ -99,14 +121,7 @@ function Explorer({snapshot,onHandoff,initialSpec}){
           onChange={e=>setSpec(s=>({...s,filters:{...s.filters,[f.fid]:e.target.value}}))}>
           <option value="">すべて</option>{filterOptions(data,f.fid).map(v=><option key={v}>{v}</option>)}</select></label>)}</div>
     </div>
-    <div className="explore-summary">
-      <span>対象行 <strong>{result.selected}</strong> / {snapshot.row_count}</span>
-      {isScatter?<span>有効点 <strong>{result.values.length}</strong> · 欠測除外 {result.missing}</span>:
-       <span>{yLabel}（全対象行） <strong data-testid="explore-overall">{fmt(result.overall.value)}</strong>
-       <small> 有効 {result.overall.valid}/{result.overall.total}行</small></span>}
     </div>
-    {spec.agg==="ratio"&&<p className="muted">比率は分子合計 ÷ 分母合計 × 100。行単位の比率の平均ではありません。分母ゼロは判定不能です。</p>}
-    <ExploreChart result={result} spec={spec} xLabel={xLabel} yLabel={yLabel}/>
     <ValuesTable key={JSON.stringify(spec)} result={result} spec={spec} xLabel={xLabel} yLabel={yLabel}/>
     <div className="explore-footer"><button type="button" onClick={download}>探索条件・結果をJSONで保存</button>
       <button type="button" disabled={!result.selected||!result.values.length} onClick={()=>onHandoff?.({
@@ -116,7 +131,7 @@ function Explorer({snapshot,onHandoff,initialSpec}){
       <small>JSONはローカル保存。共同分析への引継ぎは別の明示操作で、サーバーが再計算します。</small></div>
   </>;
 }
-export default function ExplorationPanel({projectId,run,onHandoff,restore}){
+export default function ExplorationPanel({projectId,run,onHandoff,restore,onState,visualCommand,onVisualDone}){
   const measurement=run.result.plan?.kind==="measurement_research";
   const tables=measurement?["quality","cycles","sensors"]:["production"];
   const [table,setTable]=useState(()=>restore&&tables.includes(restore.table)&&restore.data_sha256===run.result.data_sha256?restore.table:tables[0]);
@@ -125,7 +140,7 @@ export default function ExplorationPanel({projectId,run,onHandoff,restore}){
   const [attempt,setAttempt]=useState(0);
   useEffect(()=>{
     const controller=new AbortController();
-    setPayload(null);setError("");
+    setPayload(null);setError("");onState?.(null);
     const url="/api/projects/"+projectId+"/runs/"+run.analysis_id+"/exploration/"+table;
     fetch(url,{signal:controller.signal,cache:"no-store"}).then(async response=>{
       if(!response.ok){
@@ -149,7 +164,7 @@ export default function ExplorationPanel({projectId,run,onHandoff,restore}){
     <p className="muted">分析ID {run.analysis_id.slice(0,8)} · データSHA-256 {run.result.data_sha256?.slice(0,12)??"未確認"}</p>
     {error?<><p role="alert">探索を開始できません：{error}</p><button type="button" onClick={()=>setAttempt(x=>x+1)}>再読込</button></>:
      payload?.table===table?<><p className="explore-scope">{payload.scope} · {payload.row_count}行</p>
-       <Explorer key={table+payload.data_sha256} snapshot={payload} onHandoff={onHandoff}
+       <Explorer key={table+payload.data_sha256} snapshot={payload} onHandoff={onHandoff} onState={onState} visualCommand={visualCommand} onVisualDone={onVisualDone}
          initialSpec={restore?.table===table&&restore?.data_sha256===payload.data_sha256?restore.spec:undefined}/></>:<p role="status">保存済みデータを照合しています…</p>}
   </div>;
 }

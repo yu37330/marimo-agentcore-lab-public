@@ -12,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from shared.contracts import AnalysisRequest, RunRequest, AnalysisResult
 from shared.storage import Store, safe_key, PUBLIC_VIEWS
 from backend.projects import make_router
+from backend.workspace import make_workspace_router
 from backend.visual_exploration import make_exploration_router
 from backend.analysis_progress import make_progress_router, manager as progress_manager
 from backend.monitoring import make_monitor_router
@@ -111,6 +112,7 @@ app.include_router(make_router(lambda payload: _execute_run(payload), public_res
 app.include_router(make_progress_router(lambda payload: _execute_run(payload)))
 app.include_router(make_exploration_router())
 app.include_router(make_monitor_router(public_result))
+app.include_router(make_workspace_router(public_result))
 app.include_router(make_template_router(lambda payload:_execute_run(payload),public_result))
 app.include_router(make_live_router(public_result))
 app.include_router(make_investigation_router())

@@ -9,7 +9,7 @@ async function request(path,body){
   if(!res.ok)throw Error("監視APIの処理に失敗 ("+res.status+")");
   return res.json();
 }
-export default function MonitoringPanel(){
+export default function MonitoringPanel({onImport,importAvailable=false,projectTitle}){
   const [catalog,setCatalog]=useState(null),[records,setRecords]=useState([]),[active,setActive]=useState(null);
   const [detector,setDetector]=useState("daily-shortfall-mad-v1"),[day,setDay]=useState(""),[dimension,setDimension]=useState("equipment");
   const [render,setRender]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[view,setView]=useState("dashboard");
@@ -66,6 +66,12 @@ export default function MonitoringPanel(){
           <div><small>異常候補</small><strong>{report?.candidate_count??"—"}</strong></div><div><small>判定不能</small><strong>{report?.not_evaluable_count??"—"}</strong></div>
           <div><small>自動調査</small><strong>{active.investigated?"実行":"未起動"}</strong></div><div><small>LLM呼出し</small><strong>{active.llm_calls}回</strong></div>
         </div>
+        {active.status==="alert"&&onImport&&<div className="monitor-note">
+          <b>この異常候補を分析ワークスペースで調査</b>
+          <p>監視時のデータ・検知ルールを固定し、分析系譜の起点として登録します。{projectTitle?" 対象："+projectTitle:" 先に分析プロジェクトを選択してください。"}</p>
+          <button type="button" disabled={busy||!importAvailable} onClick={async()=>{setBusy(true);setError("");try{await onImport(active.check_id)}catch(e){setError(e.message)}finally{setBusy(false)}}}>この監視結果から分析を開始</button>
+          {!importAvailable&&<small>既存プロジェクトとLinux/WSLのStudio生成環境が必要です。</small>}
+        </div>}
         {report&&<>
           <p className="monitor-note">{report.next_action}</p>
           <div className="monitor-table"><table><thead><tr><th>グループ</th><th>判定</th><th>未達率%</th><th>過去中央値%</th><th>スコア</th><th>判定根拠</th></tr></thead><tbody>

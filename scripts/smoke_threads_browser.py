@@ -60,6 +60,8 @@ def main():
             page.goto(origin)
             page.locator("#project-select").select_option(project_id)
             expect(page.locator(".history-item")).to_have_count(3)
+            expect(page.locator(".react-flow__node")).to_have_count(3)
+            page.locator(".thread-toggle").click()
             expect(page.locator(".react-flow")).to_have_count(0)
             page.locator(".thread-toggle").click()
             expect(page.locator(".react-flow__node")).to_have_count(3)

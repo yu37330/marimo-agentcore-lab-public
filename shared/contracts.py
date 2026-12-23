@@ -101,6 +101,13 @@ class RevisionLineage(BaseModel):
             raise ValueError("Template lineage requires the version ID")
         return self
 
+class RunOrigin(BaseModel):
+    kind: Literal["replay","monitor"]
+    source_id: UUID
+    source_data_sha256: Digest
+    target_as_of: str
+    recipe_sha256: Digest
+
 class RunRecord(BaseModel):
     project_id: UUID
     analysis_id: UUID
@@ -109,6 +116,7 @@ class RunRecord(BaseModel):
     created_at: datetime
     result: AnalysisResult
     lineage: RevisionLineage | None = None
+    origin: RunOrigin | None = None
 
 class BookmarkCreate(BaseModel):
     analysis_id: UUID

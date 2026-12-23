@@ -1,5 +1,7 @@
 # Workspace usability — progressive disclosure
 
+> Historical milestone: the current four-region UI and later features are described in [Unified Workspace](unified-workspace.md).
+
 目的: 既存機能・API・保存契約を削らず、操作の役割と情報量を整理する。既存の合成データPoCの制約を変更しない。
 
 ## UI

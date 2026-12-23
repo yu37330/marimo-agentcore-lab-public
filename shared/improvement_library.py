@@ -40,11 +40,11 @@ class ImprovementLibrary:
                 raise ValueError("Improvement journal integrity mismatch")
             events.append(e);ids.add(e.event_id);commands.add(e.command_id)
         state=state_for(events)
-        available=case.dataset.kind=="production"
+        available=case.dataset.kind=="production" and case.dataset.as_of=="2026-12-19"
         if events and not available:raise ValueError("Unsupported dataset has improvement events")
         return ImprovementDetail(project_id=pid,investigation_id=iid,improvement_id=mid,proposal=item.action,
             source_analysis_id=case.source_analysis_id,source_data_sha256=case.dataset.data_sha256,source_date=case.dataset.as_of,
-            available=available,unavailable_reason=None if available else "品質・サイクル・センサーに対応する改善効果モデルと比較用観測が未整備です。元の改善案は保存できますが、効果を推定しません。",
+            available=available,unavailable_reason=None if available else "このデータ種別・対象日には対応する固定の改善効果モデルと翌日比較用観測がありません。改善案は保存できますが、効果を推定しません。",
             revision=len(events),phase=state.phase,events=events)
 
     def append(self,pid,iid,mid,request):
