@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from "react";
+import React, {lazy, Suspense, useEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 import "./style.css";
 import MonitoringPanel from "./MonitoringPanel.jsx";
@@ -8,6 +8,7 @@ import InvestigationPanel from "./InvestigationPanel.jsx";
 import AnalysisThreads from "./AnalysisThreads.jsx";
 import AnalysisProgress, {useAnalysisProgress} from "./AnalysisProgress.jsx";
 
+const ExplorationPanel=lazy(()=>import("./ExplorationPanel.jsx"));
 const tabs = {dashboard:"分析画面",report:"レポート",slides:"スライド"};
 const dimensions = {equipment:"設備別",product:"品番別",lane:"レーン別"};
 const labelPlan = plan => plan?.quality_focus ? "品質推移 設備"+plan.quality_focus : plan?.kind==="measurement_research" ? "測定データ Auto Research" : plan?.kind==="research" ? "Auto Research" : plan?.kind==="anomaly" ? "日次異常検知" : plan?.kind==="exploration" ? "自動探索（モック）" : plan?.kind==="simulation" ? "モック実験 "+plan.mock_recovery_pct+"%" : dimensions[plan?.dimension]??"分析";
@@ -26,6 +27,7 @@ async function api(path, body) {
 }
 function App() {
   const [screen,setScreen]=useState("analysis");
+  const [explorationEnabled,setExplorationEnabled]=useState(false);
   const [projects,setProjects] = useState([]);
   const [detail,setDetail] = useState(null);
   const [activeRun,setActiveRun] = useState(null);
@@ -40,8 +42,16 @@ function App() {
   const [error,setError] = useState("");
 
   useEffect(()=>{ api("").then(setProjects).catch(e=>setError(e.message)); },[]);
+  useEffect(()=>{
+    let alive=true;
+    fetch("/api/visual-exploration",{cache:"no-store"}).then(r=>r.ok?r.json():null)
+      .then(v=>{if(alive)setExplorationEnabled(v?.enabled===true)}).catch(()=>{});
+    return ()=>{alive=false};
+  },[]);
   const projectId=detail?.project.project_id;
   const result=activeRun?.result;
+  const canExplore=explorationEnabled&&result?.mode==="demo"&&Boolean(result?.data_sha256);
+  const exploring=view==="exploration"&&canExplore;
   const measurement=result?.plan?.kind==="measurement_research";
   const url=result?.artifacts[view];
   const separate=url && new URL(url,location.href).origin!==location.origin;
@@ -115,7 +125,7 @@ function App() {
   }
   function save(e) {
     e.preventDefault();
-    if(!projectId||!activeRun)return;
+    if(!projectId||!activeRun||view==="exploration")return;
     busy(async()=>{
       await api("/"+projectId+"/bookmarks",{title:bookmarkTitle,analysis_id:activeRun.analysis_id,view});
       const updated=await api("/"+projectId);setDetail(updated);setBookmarkTitle("");
@@ -155,10 +165,10 @@ function App() {
       {error&&<p role="alert">{error}</p>}
       <p className="muted">保存済み画面の閲覧時はAgentCoreを呼び出しません。追加分析時だけ実行します。</p>
     </aside>{screen==="investigation"&&projectId?<InvestigationPanel key={"investigation-"+projectId} projectId={projectId} detail={detail} activeRun={activeRun} api={api} busy={busy} loading={loading} onOpenRun={id=>{const run=detail.runs.find(r=>r.analysis_id===id);if(run){chooseRun(run);setScreen("analysis")}}}/>:<article>
-      <nav>{Object.entries(tabs).map(([key,label])=><button key={key} disabled={!result} className={view===key?"active":""} onClick={()=>setView(key)}>{label}</button>)}</nav>
+      <nav>{Object.entries(tabs).map(([key,label])=><button key={key} disabled={!result} className={view===key?"active":""} onClick={()=>setView(key)}>{label}</button>)}{canExplore&&<button type="button" className={exploring?"active":""} onClick={()=>setView("exploration")}>自由探索</button>}</nav>
       {result&&<div className="examples" style={{padding:"0 12px 8px"}}><button disabled={loading} onClick={()=>setScreen("investigation")}>この分析から共同分析</button></div>}
-      {result&&<div className="result-bar"><div><b>{labelPlan(result.plan)} / {result.mode}</b><small>{result.summary}</small></div><form onSubmit={save}><input aria-label="保存名" placeholder="画面の保存名" value={bookmarkTitle} maxLength={120} onChange={e=>setBookmarkTitle(e.target.value)}/><button disabled={loading||!bookmarkTitle.trim()}>保存</button></form></div>}
-      {url?<iframe key={url} src={url} title={tabs[view]} sandbox={separate?"allow-scripts allow-same-origin allow-downloads":"allow-scripts allow-downloads"} referrerPolicy="no-referrer"/>:<div className="empty">左側からプロジェクトを作成・選択してください。</div>}
+      {result&&<div className="result-bar"><div><b>{labelPlan(result.plan)} / {result.mode}</b><small>{result.summary}</small></div>{!exploring&&<form onSubmit={save}><input aria-label="保存名" placeholder="画面の保存名" value={bookmarkTitle} maxLength={120} onChange={e=>setBookmarkTitle(e.target.value)}/><button disabled={loading||!bookmarkTitle.trim()}>保存</button></form>}</div>}
+      {exploring?<Suspense fallback={<div role="status" className="empty">自由探索を準備しています…</div>}><ExplorationPanel key={activeRun.analysis_id} projectId={projectId} run={activeRun}/></Suspense>:url?<iframe key={url} src={url} title={tabs[view]} sandbox={separate?"allow-scripts allow-same-origin allow-downloads":"allow-scripts allow-downloads"} referrerPolicy="no-referrer"/>:<div className="empty">左側からプロジェクトを作成・選択してください。</div>}
     </article>}</main>}</>;
 }
 createRoot(document.getElementById("root")).render(<App/>);

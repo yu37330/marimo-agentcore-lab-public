@@ -24,9 +24,9 @@ python scripts/smoke_threads_browser.py
 
 Sparkyのイベント表示・再接続の設計だけを採用。既存のRun APIとmarimo実行経路を維持し、観測専用SSEと不変ジョブ記録を追加した。ローカル単一worker・合成データ専用のオプトイン機能。実AWS・実LLM・Studio出力の新経路は未検証。詳細と検証条件は [Analysis progress](analysis-progress.md)。
 
-## Visual exploration (next)
+## Visual exploration (implemented, local demo)
 
-Graphic Walker のReactコンポーネントだけを候補とし、marimo Studio/Lensは保持する。まず明示操作で許可された合成スナップショットの読み取り専用探索を検証。実データ・任意SQL・全データのブラウザ送信・新規永続化・自動実行は別の設計・権限レビューが必要。依存サイズとライセンスを確認し、既存ビューの初期ロードには含めない。
+Graphic Walkerのフィールド配置・色分け・フィルター・即時可視化のUXを参考にした独自実装。実際に0.6.0を試験導入したが、依存規模と監査結果を理由に取り消した。既存React/標準ブラウザ/SVGのみで実装し、新規依存・サービスはゼロ。保存済みの既知合成スナップショットだけを読み取り、元Runを変更せずJSONに明示保存できる。詳細は [Visual exploration](visual-exploration.md)。AWS/機密データ、大規模集計、Notebook・共同分析への自動反映は未対応。
 
 ## Upstream references
 
