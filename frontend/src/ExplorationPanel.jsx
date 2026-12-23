@@ -41,9 +41,9 @@ function ValuesTable({result,spec,xLabel,yLabel}){
   </div>;
 }
 
-function Explorer({snapshot}){
+function Explorer({snapshot,onHandoff,initialSpec}){
   const {data,fields,table}=snapshot;
-  const [spec,setSpec]=useState(()=>defaultSpec(table,fields));
+  const [spec,setSpec]=useState(()=>initialSpec??defaultSpec(table,fields));
   const dims=dimensionsOf(fields),raw=rawMeasures(fields),metrics=metricsOf(table,fields);
   const isScatter=spec.kind==="scatter", xOptions=isScatter?raw.filter(f=>f.fid!==spec.y):dims;
   const yOptions=isScatter?raw.filter(f=>f.fid!==spec.x):metrics;
@@ -109,13 +109,17 @@ function Explorer({snapshot}){
     <ExploreChart result={result} spec={spec} xLabel={xLabel} yLabel={yLabel}/>
     <ValuesTable key={JSON.stringify(spec)} result={result} spec={spec} xLabel={xLabel} yLabel={yLabel}/>
     <div className="explore-footer"><button type="button" onClick={download}>探索条件・結果をJSONで保存</button>
-      <small>ローカルのファイル出力。分析履歴・共同分析・Notebookには自動登録しません。</small></div>
+      <button type="button" disabled={!result.selected||!result.values.length} onClick={()=>onHandoff?.({
+          projectId:snapshot.project_id,analysis_id:snapshot.analysis_id,data_sha256:snapshot.data_sha256,
+          table,spec,metricLabel:metric?.name??spec.y
+        })}>共同分析に引き継ぐ</button>
+      <small>JSONはローカル保存。共同分析への引継ぎは別の明示操作で、サーバーが再計算します。</small></div>
   </>;
 }
-export default function ExplorationPanel({projectId,run}){
+export default function ExplorationPanel({projectId,run,onHandoff,restore}){
   const measurement=run.result.plan?.kind==="measurement_research";
   const tables=measurement?["quality","cycles","sensors"]:["production"];
-  const [table,setTable]=useState(tables[0]);
+  const [table,setTable]=useState(()=>restore&&tables.includes(restore.table)&&restore.data_sha256===run.result.data_sha256?restore.table:tables[0]);
   const [payload,setPayload]=useState(null);
   const [error,setError]=useState("");
   const [attempt,setAttempt]=useState(0);
@@ -145,6 +149,7 @@ export default function ExplorationPanel({projectId,run}){
     <p className="muted">分析ID {run.analysis_id.slice(0,8)} · データSHA-256 {run.result.data_sha256?.slice(0,12)??"未確認"}</p>
     {error?<><p role="alert">探索を開始できません：{error}</p><button type="button" onClick={()=>setAttempt(x=>x+1)}>再読込</button></>:
      payload?.table===table?<><p className="explore-scope">{payload.scope} · {payload.row_count}行</p>
-       <Explorer key={table+payload.data_sha256} snapshot={payload}/></>:<p role="status">保存済みデータを照合しています…</p>}
+       <Explorer key={table+payload.data_sha256} snapshot={payload} onHandoff={onHandoff}
+         initialSpec={restore?.table===table&&restore?.data_sha256===payload.data_sha256?restore.spec:undefined}/></>:<p role="status">保存済みデータを照合しています…</p>}
   </div>;
 }

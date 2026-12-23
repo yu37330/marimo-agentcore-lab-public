@@ -47,6 +47,7 @@ def serve(port):
         path = repo.store.root/"workspaces"/str(aid)/filename
         path.parent.mkdir(parents=True)
         path.write_bytes(data)
+        (path.parent/"plan.json").write_text(result.plan.model_dump_json(), encoding="utf-8")
         for view in ("dashboard","report","slides"):
             artifact = repo.store.root/"artifacts"/str(aid)/view/"index.html"
             artifact.parent.mkdir(parents=True)

@@ -4,8 +4,9 @@ from urllib.parse import urlsplit
 from uuid import UUID
 from fastapi import APIRouter,Depends,HTTPException,Request,Response
 from backend.projects import library
+from backend.visual_exploration import guard as exploration_guard
 from shared.project_library import ProjectLibrary
-from shared.investigation_contracts import Investigation,InvestigationCreate,InvestigationDetail,EventRequest,IterationRequest
+from shared.investigation_contracts import Investigation,InvestigationCreate,InvestigationDetail,EventRequest,IterationRequest,AttachExploration
 from shared.investigation_library import InvestigationLibrary,export_available
 
 def local_config():
@@ -48,7 +49,8 @@ def make_investigation_router():
         return call(repo,"detail",project_id,investigation_id)
 
     @router.post("/{investigation_id}/events",response_model=InvestigationDetail,status_code=201)
-    def append(project_id:UUID,investigation_id:UUID,request:EventRequest,repo:ProjectLibrary=Depends(library)):
+    def append(project_id:UUID,investigation_id:UUID,request:EventRequest,http_request:Request,repo:ProjectLibrary=Depends(library)):
+        if isinstance(request.action,AttachExploration):exploration_guard(http_request)
         return call(repo,"append",project_id,investigation_id,request)
 
     @router.post("/{investigation_id}/iterations",response_model=InvestigationDetail,status_code=201,dependencies=[Depends(iteration_config)])

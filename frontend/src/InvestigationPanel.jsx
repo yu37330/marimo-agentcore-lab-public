@@ -3,18 +3,24 @@ import IterativeAnalysis,{iterationState,PlanSummary,NotebookPreview} from "./It
 import ImprovementStudio from "./ImprovementStudio.jsx";
 import KnowledgeStudio,{KnowledgeReferences} from "./KnowledgeStudio.jsx";
 
-const kinds={note:"現場メモ・質問",hypothesis:"仮説を登録",analyze:"データで検証",attach_run:"保存済み分析を参照",assessment:"仮説を評価",improvement:"改善案を登録",propose:"AIの計画提案",revise_proposal:"計画の修正",review_proposal:"計画の確認",iteration_start:"Notebook実行開始",iteration_finish:"Notebook実行結果"};
+const kinds={note:"現場メモ・質問",hypothesis:"仮説を登録",analyze:"データで検証",attach_run:"保存済み分析を参照",assessment:"仮説を評価",improvement:"改善案を登録",propose:"AIの計画提案",revise_proposal:"計画の修正",review_proposal:"計画の確認",iteration_start:"Notebook実行開始",iteration_finish:"Notebook実行結果",attach_exploration:"自由探索の証拠",propose_from_exploration:"探索から追加検証を提案"};
 const methodLabels={profile:"利用可能なデータの確認",production_summary:"対象日の生産予実集計",production_research:"生産未達 Auto Research",recovery:"未達回復の仮定計算",quality:"品質 p管理図",cycle:"サイクルタイム比較",sensor:"センサー PCA残差"};
 const verdictLabels={supports:"支持する証拠",refutes:"反証",inconclusive:"判定保留"};
 const dimLabels={equipment:"設備別",product:"品番別",lane:"レーン別"};
 const short=x=>x?.slice(0,8)??"—";
 const emptyDraft=()=>({text:"",statement:"",test_plan:"",question:"",method:"profile",hypothesis_id:"",equipment:"",dimension:"equipment",recovery_pct:50,analysis_id:"",evidence_ids:[],verdict:"inconclusive",reason:"",proposal:"",target_kpi:"",evaluation_plan:"",rationale:""});
 
-function EvidenceCard({event,onOpenRun}){
+function EvidenceCard({event,onOpenRun,onOpenExploration}){
   const e=event.evidence;
   return <div className="inv-evidence">
     <div className="inv-meta">{e.kind==="calculated"?"元データから再計算":"保存済み分析への参照"} · {e.method_id}</div>
     <p>{e.summary}</p>
+    {event.action.kind==="attach_exploration"&&<div className="inv-caveat">
+      <b>探索条件（サーバー再計算済み）</b>
+      <p>{event.action.table} · {event.action.spec.x} × {event.action.spec.y} · {event.action.spec.agg||event.action.spec.kind}</p>
+      <small>フィルター：{Object.entries(event.action.spec.filters).filter(([,v])=>v).map(([k,v])=>k+"="+v).join(" / ")||"なし"} · 系列：{event.action.spec.split||"なし"}</small>
+      {onOpenExploration&&<div className="examples"><button type="button" onClick={()=>onOpenExploration(event)}>保存した探索条件で開く</button></div>}
+    </div>}
     {e.rows.length>0&&<div className="inv-table"><table><thead><tr>{e.columns.map((c,i)=><th key={i}>{c}</th>)}</tr></thead><tbody>{e.rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v===null?"—":String(v)}</td>)}</tr>)}</tbody></table></div>}
     <p className="inv-caveat">制約：{e.limitation}</p>
     <p className="muted">次の確認：{e.next_check}</p>
@@ -24,11 +30,11 @@ function EvidenceCard({event,onOpenRun}){
   </div>
 }
 
-function Timeline({events,onOpenRun,artifactOrigin,onImprove,disabled}){
+function Timeline({events,onOpenRun,onOpenExploration,artifactOrigin,onImprove,disabled}){
   return <div className="inv-timeline"><h3>調査タイムライン <small>{events.length}件</small></h3>
     {!events.length&&<p className="muted">まだ調査記録がありません。現場メモや仮説から始めてください。</p>}
     {events.map(e=>{
-      const a=e.action, text=a.kind==="note"?a.text:a.kind==="hypothesis"?a.statement:a.kind==="analyze"||a.kind==="attach_run"?a.question:a.kind==="assessment"?a.reason:a.kind==="improvement"?a.proposal:a.kind==="propose"?a.question:a.kind==="iteration_start"?"承認された条件で実行開始":a.reason;
+      const a=e.action, text=a.kind==="note"?a.text:a.kind==="hypothesis"?a.statement:a.kind==="analyze"||a.kind==="attach_run"||a.kind==="attach_exploration"||a.kind==="propose_from_exploration"?a.question:a.kind==="assessment"?a.reason:a.kind==="improvement"?a.proposal:a.kind==="propose"?a.question:a.kind==="iteration_start"?"承認された条件で実行開始":a.reason;
       const hypo=events.find(h=>h.event_id===a.hypothesis_id);
       return <div className="inv-event" key={e.event_id}>
         <div className="inv-meta">#{e.revision} · {kinds[a.kind]} · {new Date(e.created_at).toLocaleString()} · {e.actor==="system"?"実行システム":"利用者"}</div>
@@ -41,16 +47,18 @@ function Timeline({events,onOpenRun,artifactOrigin,onImprove,disabled}){
         {a.kind==="review_proposal"&&<p>利用者の判断：{a.decision==="approve"?"承認":"却下"} · 計画版 {short(a.plan_sha256)}</p>}
         {e.notebook&&<NotebookPreview notebook={e.notebook} artifactOrigin={artifactOrigin}/>}
         {e.assistant&&<div className="inv-assistant"><small>分析アシスタント（固定モック）</small><p>{e.assistant}</p></div>}
-        {e.evidence&&<EvidenceCard event={e} onOpenRun={onOpenRun}/>}
+        {e.evidence&&<EvidenceCard event={e} onOpenRun={onOpenRun} onOpenExploration={onOpenExploration}/>}
       </div>
     })}
   </div>
 }
 
-export default function InvestigationPanel({projectId,detail,activeRun,api,busy,loading,onOpenRun}){
+export default function InvestigationPanel({projectId,detail,activeRun,api,busy,loading,onOpenRun,handoff,onHandoffDone,onOpenExploration}){
   const path="/"+projectId+"/investigations";
   const [cases,setCases]=useState([]),[selected,setSelected]=useState(null),[available,setAvailable]=useState(true);
-  const [title,setTitle]=useState(""),[objective,setObjective]=useState(""),[kpi,setKpi]=useState("");
+  const [title,setTitle]=useState(handoff?"自由探索からの調査":""),[objective,setObjective]=useState(handoff?"探索で見つけた気付きの追加検証":""),[kpi,setKpi]=useState(handoff?.metricLabel??"");
+  const [handoffQuestion,setHandoffQuestion]=useState("自由探索で見つけた傾向を確認し、次の仮説検証につなげたい");
+  const [handoffHypothesis,setHandoffHypothesis]=useState("");
   const [kind,setKind]=useState("hypothesis"),[draft,setDraft]=useState(emptyDraft),[pending,setPending]=useState(null);
   const [caseLoading,setCaseLoading]=useState(true);
   const [workspaceView,setWorkspaceView]=useState("investigation"),[improvementId,setImprovementId]=useState(null);
@@ -70,13 +78,16 @@ export default function InvestigationPanel({projectId,detail,activeRun,api,busy,
   const change=(key,value)=>setDraft(prev=>({...prev,[key]:value}));
   const running=iterationState(events).status==="running";
   const disabled=loading||Boolean(pending)||running;
+  const handoffMatches=Boolean(handoff&&item&&data?.data_sha256===handoff.data_sha256);
+  useEffect(()=>setHandoffHypothesis(""),[item?.investigation_id]);
   const sourceArtifact=(detail?.runs??[]).find(r=>r.analysis_id===item?.source_analysis_id)?.result?.artifacts?.dashboard;
   const artifactOrigin=sourceArtifact?new URL(sourceArtifact,location.href).origin:location.origin;
   function newCase(e){
     e.preventDefault();
-    if(!activeRun)return;
+    const source=handoff?.analysis_id??activeRun?.analysis_id;
+    if(!source)return;
     busy(async()=>{
-      const created=await api(path,{title,objective,target_kpi:kpi,source_analysis_id:activeRun.analysis_id});
+      const created=await api(path,{title,objective,target_kpi:kpi,source_analysis_id:source});
       setCases(await api(path));setSelected(created);setWorkspaceView("investigation");setImprovementId(null);setTitle("");setObjective("");setKpi("");setPending(null);setDraft(emptyDraft());setKind("hypothesis");
     });
   }
@@ -88,12 +99,13 @@ export default function InvestigationPanel({projectId,detail,activeRun,api,busy,
   async function send(req){
     const result=await api(path+"/"+item.investigation_id+(req.action?"/events":"/iterations"),req);
     setSelected(result);setPending(null);setDraft(emptyDraft());
+    if(req.action?.kind==="attach_exploration")onHandoffDone?.();
   }
   function refresh(){
     busy(async()=>{
       const latest=await api(path+"/"+item.investigation_id);
       setSelected(latest);
-      if(pending&&latest.events.some(e=>e.command_id===pending.command_id)){setPending(null);setDraft(emptyDraft())}
+      if(pending&&latest.events.some(e=>e.command_id===pending.command_id)){if(pending.action?.kind==="attach_exploration")onHandoffDone?.();setPending(null);setDraft(emptyDraft())}
     })
   }
   function dispatch(action){
@@ -132,6 +144,19 @@ export default function InvestigationPanel({projectId,detail,activeRun,api,busy,
       <div className="inv-case-selector"><label className="inv-label">保存済みの調査<select aria-label="保存済みの調査" disabled={disabled} value={item?.investigation_id??""} onChange={e=>openCase(e.target.value)}><option value="">新規調査を作成</option>{cases.map(c=><option key={c.investigation_id} value={c.investigation_id}>{c.title}</option>)}</select></label>
         {item&&<button disabled={loading} onClick={refresh}>履歴を再読込</button>}
       </div>
+      {handoff&&<div className="inv-block explore-handoff">
+        <h3>自由探索から引継ぎ（未保存）</h3>
+        <p>{handoff.table} · {handoff.spec.x} × {handoff.spec.y} · {handoff.metricLabel}</p>
+        <small>分析 {short(handoff.analysis_id)} · snapshot {short(handoff.data_sha256)}</small>
+        <p className="muted">同じスナップショットの調査を選択するか、新規調査を作成してから証拠を登録します。計算値はサーバー側で再計算されます。</p>
+        {item&&!handoffMatches&&<p role="alert">この調査の元データとは異なります。別の調査を選択してください。</p>}
+        {handoffMatches&&<><label className="inv-label">探索で気付いたこと・確認したいこと
+          <textarea aria-label="探索の気付き" value={handoffQuestion} maxLength={2000} disabled={disabled} onChange={e=>setHandoffQuestion(e.target.value)}/></label>
+          <label className="inv-label">関連仮説（任意）<select aria-label="探索の対象仮説" value={handoffHypothesis} disabled={disabled} onChange={e=>setHandoffHypothesis(e.target.value)}>
+            <option value="">仮説なし</option>{hypotheses.map(h=><option key={h.event_id} value={h.event_id}>{h.action.statement}</option>)}</select></label>
+          <button type="button" disabled={disabled||!handoffQuestion.trim()} onClick={()=>{setWorkspaceView("investigation");dispatch({kind:"attach_exploration",analysis_id:handoff.analysis_id,data_sha256:handoff.data_sha256,table:handoff.table,spec:handoff.spec,question:handoffQuestion,hypothesis_id:handoffHypothesis||null})}}>探索結果を証拠として登録</button></>}
+        <button type="button" disabled={disabled} onClick={onHandoffDone}>引継ぎを取り消す</button>
+      </div>}
       {!item?<form className="inv-create" onSubmit={newCase}>
         <h3>選択したダッシュボードから調査を開始</h3><p className="muted">元の分析：{activeRun?activeRun.prompt+" · "+short(activeRun.analysis_id):"左の分析履歴から選択してください"}</p>
         <label className="inv-label">調査名<input required maxLength={120} aria-label="調査名" value={title} onChange={e=>setTitle(e.target.value)}/></label>
@@ -165,7 +190,7 @@ export default function InvestigationPanel({projectId,detail,activeRun,api,busy,
             </form>
             {pending&&<div className="inv-block"><p className="muted">送信結果が確定していない場合は履歴を再読込してください。自動再送はしません。</p><div className="examples"><button disabled={loading} onClick={()=>busy(()=>send(pending))}>同じ依頼を再確認・送信</button><button disabled={loading} onClick={()=>{if(window.confirm("未確定入力を取り消しますか？保存済みの記録は消えません。"))setPending(null)}}>未確定入力を解除</button></div></div>}
           </div>
-          <Timeline events={events} onOpenRun={onOpenRun} artifactOrigin={artifactOrigin} disabled={disabled} onImprove={id=>{setImprovementId(id);setWorkspaceView("improvement")}}/>
+          <Timeline events={events} onOpenRun={onOpenRun} onOpenExploration={onOpenExploration} artifactOrigin={artifactOrigin} disabled={disabled} onImprove={id=>{setImprovementId(id);setWorkspaceView("improvement")}}/>
         </div>}
       </>}
     </>}

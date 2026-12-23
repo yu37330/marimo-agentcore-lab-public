@@ -65,9 +65,22 @@ function ReviewPlan({event,state,methods,hypotheses,disabled,available,dispatch,
     </>}
   </>
 }
-function ProposeForm({hypotheses,disabled,dispatch,previous}){
+function ProposeForm({hypotheses,explorations,disabled,dispatch,previous}){
   const [question,setQuestion]=useState(""),[hypothesis,setHypothesis]=useState(null);
-  return <form onSubmit={e=>{e.preventDefault();dispatch({kind:"propose",question,hypothesis_id:hypothesis})}}>
+  const [source,setSource]=useState("");
+  function chooseSource(id){
+    setSource(id);
+    const event=explorations.find(e=>e.event_id===id);
+    if(!event)return;
+    const a=event.action,equipment=a.spec.filters?.equipment;
+    const target=equipment?"設備"+equipment:"全設備";
+    const dimension={product:"品番",lane:"レーン",equipment:"設備"}[a.spec.x]??"設備";
+    setQuestion(a.table==="production"?dimension+"別に対象日の生産未達を深掘りして":target+"の"+({quality:"不良率",cycles:"サイクルタイム",sensors:"センサー"}[a.table])+"を過去基準と比較して");
+    setHypothesis(a.hypothesis_id??null);
+  }
+  return <form onSubmit={e=>{e.preventDefault();dispatch(source?{kind:"propose_from_exploration",evidence_id:source,question,hypothesis_id:hypothesis}:{kind:"propose",question,hypothesis_id:hypothesis})}}>
+    {explorations.length>0&&<label className="inv-label">起点となる探索証拠<select aria-label="追加検証の起点" value={source} disabled={disabled} onChange={e=>chooseSource(e.target.value)}><option value="">指定しない</option>{explorations.map(e=><option key={e.event_id} value={e.event_id}>#{e.revision} {e.evidence.summary}</option>)}</select></label>}
+    {source&&<p className="muted">探索条件と数値は証拠に保存済み。追加検証は登録済み手法の比較期間・条件で行います。提案を確認・修正してから承認してください。</p>}
     {previous&&<p className="muted">前の検証結果 #{previous.revision} を起点に続けます。対象を変えたり、別の方法を提案できます。</p>}
     <label className="inv-label">次に分析したいこと<textarea required aria-label="共同分析の依頼" value={question} maxLength={2000} disabled={disabled} placeholder="例：設備Aの不良率を比較して" onChange={e=>setQuestion(e.target.value)}/></label>
     <HypothesisSelect hypotheses={hypotheses} value={hypothesis} onChange={setHypothesis} disabled={disabled}/>
@@ -82,7 +95,7 @@ export default function IterativeAnalysis({detail,disabled,dispatch,run}){
     <p className="muted">固定モックが計画を提案 → 利用者が修正・承認 → marimoで検証 → 記録を残して次の分析へ。承認前にNotebookは実行しません。</p>
     {state.status==="running"?<p role="status">Notebook実行の開始記録があります。履歴を再読込してください。処理が中断した場合も自動再実行しません。</p>:
       ["pending","approved"].includes(state.status)?<ReviewPlan key={state.proposal.event_id+state.status} event={state.proposal} state={state} methods={methods} hypotheses={hypotheses} disabled={disabled} available={detail.iteration_export_available} dispatch={dispatch} run={run}/>:
-      <><p className="muted">{state.status==="rejected"?"前の計画は却下されました。":state.status==="failed"?"前の実行は失敗しました。新しい計画を作成してください。":state.status==="succeeded"?"前のNotebookは保存済みです。":""}</p><ProposeForm key={detail.revision} hypotheses={hypotheses} disabled={disabled} dispatch={dispatch} previous={state.previous}/></>}
+      <><p className="muted">{state.status==="rejected"?"前の計画は却下されました。":state.status==="failed"?"前の実行は失敗しました。新しい計画を作成してください。":state.status==="succeeded"?"前のNotebookは保存済みです。":""}</p><ProposeForm key={detail.revision} hypotheses={hypotheses} explorations={detail.events.filter(e=>e.action.kind==="attach_exploration"&&e.evidence)} disabled={disabled} dispatch={dispatch} previous={state.previous}/></>}
   </div>
 }
 export function NotebookPreview({notebook,artifactOrigin}){

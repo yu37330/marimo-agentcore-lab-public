@@ -28,6 +28,8 @@ async function api(path, body) {
 function App() {
   const [screen,setScreen]=useState("analysis");
   const [explorationEnabled,setExplorationEnabled]=useState(false);
+  const [handoff,setHandoff]=useState(null);
+  const [exploreRestore,setExploreRestore]=useState(null);
   const [projects,setProjects] = useState([]);
   const [detail,setDetail] = useState(null);
   const [activeRun,setActiveRun] = useState(null);
@@ -65,6 +67,8 @@ function App() {
     applyDetail(next,selectedId);
   }
   function applyDetail(next,selectedId) {
+    setHandoff(old=>old?.projectId===next.project.project_id?old:null);
+    setExploreRestore(null);
     setDetail(next);
     setActiveRun(next.runs.find(r=>r.analysis_id===selectedId)??next.runs[0]??null);
     setView("dashboard");
@@ -132,7 +136,21 @@ function App() {
     });
   }
   function chooseRun(run, nextView="dashboard") {
+    setExploreRestore(null);
     setActiveRun(run);setView(nextView);setBookmarkTitle("");
+  }
+  function handoffExploration(next){
+    if(next.projectId!==projectId||next.analysis_id!==activeRun?.analysis_id)return;
+    if(handoff&&!window.confirm("未保存の探索引継ぎを置き換えますか？"))return;
+    setHandoff(next);setScreen("investigation");
+  }
+  function openExploration(event){
+    const a=event.action;
+    const run=detail?.runs.find(r=>r.analysis_id===a.analysis_id&&r.result?.data_sha256===a.data_sha256);
+    if(!explorationEnabled||!run){setError("保存済み探索の元データを確認できません");return;}
+    chooseRun(run,"exploration");
+    setExploreRestore({table:a.table,spec:a.spec,data_sha256:a.data_sha256});
+    setScreen("analysis");
   }
   const parentLabel=activeRun ? labelPlan(activeRun.result.plan) : "";
   return <><header><b>FACTORY AI STUDIO</b><span>合成データ PoC</span><div className="screen-switch"><button className={screen==="analysis"?"active":""} disabled={loading} onClick={()=>setScreen("analysis")}>分析</button><button className={screen==="investigation"?"active":""} disabled={loading||!projectId} onClick={()=>setScreen("investigation")}>共同分析</button><button className={screen==="monitor"?"active":""} disabled={loading} onClick={()=>setScreen("monitor")}>異常監視</button></div></header>
@@ -141,7 +159,7 @@ function App() {
       <label className="field-label" htmlFor="project-select">保存済みプロジェクト</label>
       <select id="project-select" disabled={loading} value={projectId??""} onChange={e=>{
         const id=e.target.value;
-        if(id)busy(()=>load(id));else{setDetail(null);setActiveRun(null);}
+        if(id)busy(()=>load(id));else{setDetail(null);setActiveRun(null);setHandoff(null);setExploreRestore(null);}
       }}><option value="">プロジェクトを選択</option>{projects.map(p=><option key={p.project_id} value={p.project_id}>{p.title}</option>)}</select>
       <form className="create-form" onSubmit={create}><input aria-label="新規プロジェクト名" value={title} maxLength={120} placeholder="新規プロジェクト名" onChange={e=>setTitle(e.target.value)}/><button disabled={loading||!title.trim()}>作成</button></form>
       <AnalysisProgress progress={progress}/>
@@ -164,11 +182,12 @@ function App() {
       </>}
       {error&&<p role="alert">{error}</p>}
       <p className="muted">保存済み画面の閲覧時はAgentCoreを呼び出しません。追加分析時だけ実行します。</p>
-    </aside>{screen==="investigation"&&projectId?<InvestigationPanel key={"investigation-"+projectId} projectId={projectId} detail={detail} activeRun={activeRun} api={api} busy={busy} loading={loading} onOpenRun={id=>{const run=detail.runs.find(r=>r.analysis_id===id);if(run){chooseRun(run);setScreen("analysis")}}}/>:<article>
+    </aside>{screen==="investigation"&&projectId?<InvestigationPanel key={"investigation-"+projectId} projectId={projectId} detail={detail} activeRun={activeRun} api={api} busy={busy} loading={loading} onOpenRun={id=>{const run=detail.runs.find(r=>r.analysis_id===id);if(run){chooseRun(run);setScreen("analysis")}}}
+      handoff={handoff?.projectId===projectId?handoff:null} onHandoffDone={()=>setHandoff(null)} onOpenExploration={explorationEnabled?openExploration:null}/>:<article>
       <nav>{Object.entries(tabs).map(([key,label])=><button key={key} disabled={!result} className={view===key?"active":""} onClick={()=>setView(key)}>{label}</button>)}{canExplore&&<button type="button" className={exploring?"active":""} onClick={()=>setView("exploration")}>自由探索</button>}</nav>
       {result&&<div className="examples" style={{padding:"0 12px 8px"}}><button disabled={loading} onClick={()=>setScreen("investigation")}>この分析から共同分析</button></div>}
       {result&&<div className="result-bar"><div><b>{labelPlan(result.plan)} / {result.mode}</b><small>{result.summary}</small></div>{!exploring&&<form onSubmit={save}><input aria-label="保存名" placeholder="画面の保存名" value={bookmarkTitle} maxLength={120} onChange={e=>setBookmarkTitle(e.target.value)}/><button disabled={loading||!bookmarkTitle.trim()}>保存</button></form>}</div>}
-      {exploring?<Suspense fallback={<div role="status" className="empty">自由探索を準備しています…</div>}><ExplorationPanel key={activeRun.analysis_id} projectId={projectId} run={activeRun}/></Suspense>:url?<iframe key={url} src={url} title={tabs[view]} sandbox={separate?"allow-scripts allow-same-origin allow-downloads":"allow-scripts allow-downloads"} referrerPolicy="no-referrer"/>:<div className="empty">左側からプロジェクトを作成・選択してください。</div>}
+      {exploring?<Suspense fallback={<div role="status" className="empty">自由探索を準備しています…</div>}><ExplorationPanel key={activeRun.analysis_id} projectId={projectId} run={activeRun} onHandoff={handoffExploration} restore={exploreRestore}/></Suspense>:url?<iframe key={url} src={url} title={tabs[view]} sandbox={separate?"allow-scripts allow-same-origin allow-downloads":"allow-scripts allow-downloads"} referrerPolicy="no-referrer"/>:<div className="empty">左側からプロジェクトを作成・選択してください。</div>}
     </article>}</main>}</>;
 }
 createRoot(document.getElementById("root")).render(<App/>);

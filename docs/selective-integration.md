@@ -26,7 +26,7 @@ Sparkyのイベント表示・再接続の設計だけを採用。既存のRun A
 
 ## Visual exploration (implemented, local demo)
 
-Graphic Walkerのフィールド配置・色分け・フィルター・即時可視化のUXを参考にした独自実装。実際に0.6.0を試験導入したが、依存規模と監査結果を理由に取り消した。既存React/標準ブラウザ/SVGのみで実装し、新規依存・サービスはゼロ。保存済みの既知合成スナップショットだけを読み取り、元Runを変更せずJSONに明示保存できる。詳細は [Visual exploration](visual-exploration.md)。AWS/機密データ、大規模集計、Notebook・共同分析への自動反映は未対応。
+Graphic Walkerのフィールド配置・色分け・フィルター・即時可視化のUXを参考にした独自実装。実際に0.6.0を試験導入したが、依存規模と監査結果を理由に取り消した。既存React/標準ブラウザ/SVGのみで実装し、新規依存・サービスはゼロ。保存済みの既知合成スナップショットだけを読み取り、元Runを変更せずJSONに明示保存できる。詳細は [Visual exploration](visual-exploration.md)。AWS/機密データ、大規模集計、自動Notebook化は未対応。明示的な探索→共同分析の連携を追加した。詳細は [Exploration handoff](exploration-handoff.md)。
 
 ## Upstream references
 

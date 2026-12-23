@@ -6,9 +6,10 @@ import sys
 from shared.project_library import ProjectLibrary,now
 from shared.investigation_contracts import (
     Investigation,InvestigationCreate,InvestigationDetail,InvestigationEvent,EventRequest,
-    Evidence,Note,Hypothesis,Analyze,AttachRun,Assessment,Improvement,MAX_EVENTS,
+    Evidence,Note,Hypothesis,Analyze,AttachRun,AttachExploration,ProposeFromExploration,Assessment,Improvement,MAX_EVENTS,
     Propose,ReviseProposal,ReviewProposal,IterationRequest,IterationStart,IterationFinish,canonical_sha256)
 from examples.investigation_engine import snapshot_context,execute
+from examples.visual_exploration_engine import exploration_evidence
 from examples.iteration_planner import propose,validate_method
 from shared.iteration_recipe import iteration_recipe_digest
 from shared.iteration_state import state_for,new_proposal
@@ -104,6 +105,12 @@ class InvestigationLibrary:
         if ctx!=case.dataset:raise InvestigationConflict("Investigation source changed")
         return ctx,data
 
+    @staticmethod
+    def _exploration_rationale(origin,rationale):
+        digest=canonical_sha256(origin.evidence.model_dump(mode="json"))
+        return (rationale+" 起点：自由探索証拠 "+str(origin.event_id)+"（SHA-256 "+digest+"）。"
+                "追加検証は登録済み手法の対象日・比較基準に従う。元グラフの任意フィルターをそのまま再実行する計画ではない。")
+
     def append(self,pid,iid,request:EventRequest):
         detail=self.detail(pid,iid)
         if self._is_replay(detail,request):return detail
@@ -123,7 +130,17 @@ class InvestigationLibrary:
             assistant="現場メモを保存しました。仮説を登録するか、共同分析で計画を提案できます。自由文から任意のコードは実行しません。"
         elif isinstance(action,Hypothesis):
             assistant="仮説を未検証として登録しました。対応する分析を選択し、支持・反証・判定不能を人が判断してください。"
-        elif isinstance(action,Propose):
+        elif isinstance(action,AttachExploration):
+            if os.environ.get("FACTORY_EXPLORER")!="1" or os.environ.get("AGENT_MODE","demo")!="demo":
+                raise InvestigationConflict("Exploration handoff requires local demo opt-in")
+            hypothesis(action.hypothesis_id)
+            ctx,_=self._source(case)
+            linked,raw=snapshot_context(self.repo,pid,action.analysis_id)
+            if linked.kind!=ctx.kind or linked.data_sha256!=ctx.data_sha256:
+                raise InvestigationConflict("Exploration uses another snapshot")
+            evidence=exploration_evidence(linked,raw,action)
+            assistant="保存条件からサーバー側で再計算しました。原因は未確定です。次の分析計画を人が確認できます。"
+        elif isinstance(action,(Propose,ProposeFromExploration)):
             if state.status in ("pending","approved"):raise InvestigationConflict("Review, revise or reject the current proposal first")
             hypothesis(action.hypothesis_id)
             ctx,_=self._source(case)
@@ -132,6 +149,13 @@ class InvestigationLibrary:
                 previous=by_id[state.previous.action.proposal_id].proposal.analysis
             analysis,rationale=propose(ctx,action.question,action.hypothesis_id,previous)
             validate_method(ctx,analysis)
+            if isinstance(action,ProposeFromExploration):
+                origin=by_id.get(action.evidence_id)
+                if not origin or not isinstance(origin.action,AttachExploration) or not origin.evidence:
+                    raise InvestigationConflict("Select exploration evidence in this investigation")
+                if origin.evidence.data_sha256!=ctx.data_sha256:
+                    raise InvestigationConflict("Exploration snapshot changed")
+                rationale=self._exploration_rationale(origin,rationale)
             parent=state.previous.notebook.notebook_id if state.previous else None
             proposal=new_proposal(case,analysis,rationale,parent)
             assistant="分析計画を提案しました。対象・手法・条件を確認してください。承認と実行は別の操作です。"
@@ -140,7 +164,13 @@ class InvestigationLibrary:
                 raise InvestigationConflict("Only the current unexecuted proposal can be revised")
             hypothesis(action.analysis.hypothesis_id)
             ctx,_=self._source(case);validate_method(ctx,action.analysis)
-            proposal=new_proposal(case,action.analysis,"利用者による条件修正。再承認が必要です。",
+            rationale="利用者による条件修正。再承認が必要です。"
+            ancestor=state.proposal
+            while isinstance(ancestor.action,ReviseProposal):
+                ancestor=by_id[ancestor.action.proposal_id]
+            if isinstance(ancestor.action,ProposeFromExploration):
+                rationale=self._exploration_rationale(by_id[ancestor.action.evidence_id],rationale)
+            proposal=new_proposal(case,action.analysis,rationale,
                 state.proposal.proposal.parent_notebook_id,action.proposal_id)
             assistant="修正案を新しい版として保存しました。以前の承認は引き継ぎません。"
         elif isinstance(action,ReviewProposal):

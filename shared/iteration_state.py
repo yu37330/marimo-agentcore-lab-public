@@ -1,6 +1,6 @@
 """提案と承認の状態を不変イベントから復元する。"""
 from dataclasses import dataclass
-from shared.investigation_contracts import InvestigationEvent,PlanProposal,Analyze,canonical_sha256,Propose,ReviseProposal,ReviewProposal,IterationStart,IterationFinish
+from shared.investigation_contracts import InvestigationEvent,PlanProposal,Analyze,canonical_sha256,Propose,ProposeFromExploration,AttachExploration,ReviseProposal,ReviewProposal,IterationStart,IterationFinish
 from shared.iteration_recipe import iteration_recipe_digest
 
 @dataclass
@@ -13,10 +13,17 @@ class LoopState:
 
 def state_for(events):
     s=LoopState()
+    prior={}
     for e in events:
         a=e.action
-        if isinstance(a,(Propose,ReviseProposal)):
+        if isinstance(a,(Propose,ProposeFromExploration,ReviseProposal)):
             if not e.proposal:raise ValueError("Missing analysis proposal")
+            if isinstance(a,ProposeFromExploration):
+                source=prior.get(a.evidence_id)
+                if not source or not isinstance(source.action,AttachExploration) or not source.evidence:
+                    raise ValueError("Exploration evidence link mismatch")
+                if str(source.event_id) not in e.proposal.rationale or canonical_sha256(source.evidence.model_dump(mode="json")) not in e.proposal.rationale:
+                    raise ValueError("Exploration proposal evidence fingerprint mismatch")
             if isinstance(a,ReviseProposal):
                 if not s.proposal or a.proposal_id!=s.proposal.event_id or e.proposal.supersedes!=a.proposal_id or s.status not in ("pending","approved"):
                     raise ValueError("Invalid proposal revision")
@@ -45,6 +52,7 @@ def state_for(events):
             elif e.notebook or e.evidence:raise ValueError("Failed iteration cannot carry results")
             s.status=a.status
         elif s.status=="running":raise ValueError("Unexpected event during iteration")
+        prior[e.event_id]=e
     return s
 
 def new_proposal(case,analysis:Analyze,rationale,parent=None,supersedes=None):

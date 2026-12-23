@@ -5,7 +5,7 @@ from examples.investigation_engine import FILES,recipe_digest
 ROOT=Path(__file__).resolve().parents[1]
 HELPERS=tuple(sorted(set(FILES+("shared/contracts.py","shared/__init__.py"))))
 RECIPE_FILES=HELPERS+("examples/iteration_planner.py","examples/iteration_notebook.py",
-    "shared/iteration_recipe.py","shared/iteration_state.py","shared/investigation_library.py","agentcore/iteration_exporter.py",
+    "shared/iteration_recipe.py","shared/iteration_state.py","shared/investigation_library.py","examples/visual_exploration_engine.py","agentcore/iteration_exporter.py",
     "agentcore/input_signature.py","agentcore/exporter.py","agentcore/quality.py","pyproject.toml","uv.lock")
 
 def iteration_recipe_digest():

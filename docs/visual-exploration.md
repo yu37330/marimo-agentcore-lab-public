@@ -45,3 +45,7 @@ python scripts/smoke_progress_browser.py --backend-python .venv/Scripts/python.e
 ```
 
 実AWS/実LLM/実Studio成果物との統合や全ブラウザ・全端末の性能は未検証。保存された合成Runと静的成果物fixtureでの結合検証。本番データの権限制御や大規模集計は今後の設計課題。Graphic Walker本体を採用する場合は互換性と脆弱性の再監査を先行する。
+
+## 共同分析との連携（追加）
+
+探索条件を明示的に共同分析へ引き継ぎ、サーバー再計算済み証拠として保存できる。探索条件の復元・追加検証の承認付き計画は [Exploration handoff](exploration-handoff.md) を参照。

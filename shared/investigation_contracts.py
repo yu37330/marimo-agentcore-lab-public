@@ -76,6 +76,29 @@ class AttachRun(StrictModel):
     question: Text
     hypothesis_id: UUID|None=None
 
+class ExplorationSpec(StrictModel):
+    kind: Literal["bar","line","scatter"]
+    x: Annotated[str,StringConstraints(min_length=1,max_length=40)]
+    y: Annotated[str,StringConstraints(min_length=1,max_length=40)]
+    agg: Literal["sum","mean","min","max","p95","ratio","count",""]
+    split: Annotated[str,StringConstraints(max_length=40)]=""
+    filters: Annotated[dict[Annotated[str,StringConstraints(min_length=1,max_length=40)],Annotated[str,StringConstraints(max_length=80)]],Field(max_length=8)]=Field(default_factory=dict)
+
+class AttachExploration(StrictModel):
+    kind: Literal["attach_exploration"]
+    analysis_id: UUID
+    data_sha256: Digest
+    table: Literal["production","quality","cycles","sensors"]
+    spec: ExplorationSpec
+    question: Text
+    hypothesis_id: UUID|None=None
+
+class ProposeFromExploration(StrictModel):
+    kind: Literal["propose_from_exploration"]
+    evidence_id: UUID
+    question: Text
+    hypothesis_id: UUID|None=None
+
 class Assessment(StrictModel):
     kind: Literal["assessment"]
     hypothesis_id: UUID
@@ -165,8 +188,8 @@ class IterationFinish(StrictModel):
     status: Literal["succeeded","failed"]
     reason: Text
 
-Action=Annotated[Note|Hypothesis|Analyze|AttachRun|Assessment|Improvement|Propose|ReviseProposal|ReviewProposal,Field(discriminator="kind")]
-StoredAction=Annotated[Note|Hypothesis|Analyze|AttachRun|Assessment|Improvement|Propose|ReviseProposal|ReviewProposal|IterationStart|IterationFinish,Field(discriminator="kind")]
+Action=Annotated[Note|Hypothesis|Analyze|AttachRun|AttachExploration|ProposeFromExploration|Assessment|Improvement|Propose|ReviseProposal|ReviewProposal,Field(discriminator="kind")]
+StoredAction=Annotated[Note|Hypothesis|Analyze|AttachRun|AttachExploration|ProposeFromExploration|Assessment|Improvement|Propose|ReviseProposal|ReviewProposal|IterationStart|IterationFinish,Field(discriminator="kind")]
 
 class EventRequest(StrictModel):
     command_id: UUID
