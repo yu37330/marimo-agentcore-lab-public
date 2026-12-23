@@ -21,6 +21,7 @@ class RunRequest(AnalysisRequest):
     dataset: Literal["measurements"] | None = None
     quality_focus: EquipmentFocus | None = None
     expected_recipe_sha256: Digest | None = None
+    report_progress: bool = False
 
     @model_validator(mode="after")
     def check_parent(self):

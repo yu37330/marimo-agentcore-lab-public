@@ -20,9 +20,9 @@ cd ..
 python scripts/smoke_threads_browser.py
 ```
 
-## Analysis progress (next)
+## Analysis progress (implemented, local demo)
 
-Sparkyのイベント配信・再接続の考え方だけを参考にする。既存AgentCore/Claude SDKを維持し、LangGraph/認証基盤/Knowledge Baseを移植しない。まず既存Run実行の実際の進捗イベントを配信し、完了済み記録と対応付ける。未観測のモデル内部処理を進捗として表示しない。永続ジョブ/再接続の実装前には切断時の状態と再実行禁止を明記する。
+Sparkyのイベント表示・再接続の設計だけを採用。既存のRun APIとmarimo実行経路を維持し、観測専用SSEと不変ジョブ記録を追加した。ローカル単一worker・合成データ専用のオプトイン機能。実AWS・実LLM・Studio出力の新経路は未検証。詳細と検証条件は [Analysis progress](analysis-progress.md)。
 
 ## Visual exploration (next)
 

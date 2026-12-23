@@ -12,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from shared.contracts import AnalysisRequest, RunRequest, AnalysisResult
 from shared.storage import Store, safe_key, PUBLIC_VIEWS
 from backend.projects import make_router
+from backend.analysis_progress import make_progress_router, manager as progress_manager
 from backend.monitoring import make_monitor_router
 from backend.templates import make_template_router
 from backend.investigations import make_investigation_router
@@ -25,6 +26,7 @@ async def lifespan(app):
     try:
         yield
     finally:
+        await progress_manager.shutdown()
         await run_in_threadpool(live_manager.shutdown)
 
 app = FastAPI(title="Fargate analysis BFF", lifespan=lifespan)
@@ -105,6 +107,7 @@ async def analyze(request: AnalysisRequest):
 
 # Resolve the function on each call so integration tests can inject a local runtime.
 app.include_router(make_router(lambda payload: _execute_run(payload), public_result))
+app.include_router(make_progress_router(lambda payload: _execute_run(payload)))
 app.include_router(make_monitor_router(public_result))
 app.include_router(make_template_router(lambda payload:_execute_run(payload),public_result))
 app.include_router(make_live_router(public_result))

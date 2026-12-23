@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 import "./style.css";
 import MonitoringPanel from "./MonitoringPanel.jsx";
@@ -6,6 +6,7 @@ import TemplatePanel from "./TemplatePanel.jsx";
 import LiveWorkbench from "./LiveWorkbench.jsx";
 import InvestigationPanel from "./InvestigationPanel.jsx";
 import AnalysisThreads from "./AnalysisThreads.jsx";
+import AnalysisProgress, {useAnalysisProgress} from "./AnalysisProgress.jsx";
 
 const tabs = {dashboard:"分析画面",report:"レポート",slides:"スライド"};
 const dimensions = {equipment:"設備別",product:"品番別",lane:"レーン別"};
@@ -32,7 +33,10 @@ function App() {
   const [prompt,setPrompt] = useState("設備別に生産未達を分析して");
   const [bookmarkTitle,setBookmarkTitle] = useState("");
   const [view,setView] = useState("dashboard");
-  const [loading,setLoading] = useState(false);
+  const [syncLoading,setLoading] = useState(false);
+  const progress=useAnalysisProgress();
+  const loading=syncLoading||progress.locked;
+  const restoredJob=useRef(null);
   const [error,setError] = useState("");
 
   useEffect(()=>{ api("").then(setProjects).catch(e=>setError(e.message)); },[]);
@@ -48,10 +52,40 @@ function App() {
   }
   async function load(id, selectedId) {
     const next=await api("/"+id);
+    applyDetail(next,selectedId);
+  }
+  function applyDetail(next,selectedId) {
     setDetail(next);
     setActiveRun(next.runs.find(r=>r.analysis_id===selectedId)??next.runs[0]??null);
     setView("dashboard");
     setBookmarkTitle("");
+  }
+  useEffect(()=>{
+    const job=progress.job;
+    if(!job){restoredJob.current=null;return}
+    const completed=progress.snapshot?.job_id===job.jobId&&progress.snapshot?.status==="completed";
+    const key=job.jobId+(completed?":completed":":open");
+    if(restoredJob.current===key)return;
+    if(!completed&&projectId===job.projectId){restoredJob.current=key;return}
+    let alive=true;
+    setLoading(true);
+    api("/"+job.projectId).then(next=>{
+      if(alive){
+        applyDetail(next,completed?job.jobId:undefined);
+        restoredJob.current=key;
+      }
+    }).catch(e=>{if(alive)setError(e.message)}).finally(()=>{if(alive)setLoading(false)});
+    return ()=>{alive=false;setLoading(false)};
+  },[progress.job?.jobId,progress.snapshot?.status]);
+
+  async function executeProject(body) {
+    if(progress.enabled){
+      // 新しい非同期経路。失敗・切断時も同期APIへ自動フォールバックしない。
+      await progress.start(projectId,body);
+    }else{
+      const run=await api("/"+projectId+"/runs",body);
+      await load(projectId,run.analysis_id);
+    }
   }
   function create(e) {
     e.preventDefault();
@@ -61,9 +95,7 @@ function App() {
     e.preventDefault();
     if(!projectId)return;
     busy(async()=>{
-      const run=await api("/"+projectId+"/runs",{prompt,parent_analysis_id:activeRun?.analysis_id??null});
-      // 既存の結果を残し、新しい実行IDに切り替える。
-      await load(projectId,run.analysis_id);
+      await executeProject({prompt,parent_analysis_id:activeRun?.analysis_id??null});
       setPrompt("");
     });
   }
@@ -71,16 +103,14 @@ function App() {
     if(!projectId)return;
     busy(async()=>{
       const body=dataset==="measurements"?{prompt:"測定データのAuto Research",dataset:"measurements"}:{prompt:"設備別にAuto Researchで分析手法を比較して"};
-      const run=await api("/"+projectId+"/runs",body);
-      await load(projectId,run.analysis_id);
+      await executeProject(body);
       setPrompt("");
     });
   }
   function rerunMeasurements() {
     if(!projectId||!measurement)return;
     busy(async()=>{
-      const run=await api("/"+projectId+"/runs",{prompt:"測定データを再分析",parent_analysis_id:activeRun.analysis_id});
-      await load(projectId,run.analysis_id);
+      await executeProject({prompt:"測定データを再分析",parent_analysis_id:activeRun.analysis_id});
     });
   }
   function save(e) {
@@ -104,6 +134,7 @@ function App() {
         if(id)busy(()=>load(id));else{setDetail(null);setActiveRun(null);}
       }}><option value="">プロジェクトを選択</option>{projects.map(p=><option key={p.project_id} value={p.project_id}>{p.title}</option>)}</select>
       <form className="create-form" onSubmit={create}><input aria-label="新規プロジェクト名" value={title} maxLength={120} placeholder="新規プロジェクト名" onChange={e=>setTitle(e.target.value)}/><button disabled={loading||!title.trim()}>作成</button></form>
+      <AnalysisProgress progress={progress}/>
       {detail&&<>
         <h3>{detail.project.title}</h3>
         <p className="muted">{activeRun?"選択した履歴から同じデータで追加分析できます。":"初回の分析を実行してください。"}</p>

@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from shared.contracts import AnalysisPlan, AnalysisResult, RunRequest
 from shared.storage import Store
+from shared.progress import runtime_reporter
 from agentcore.planner import plan
 from agentcore.input_signature import bind_source
 from agentcore.quality import verify_exports
@@ -106,7 +107,9 @@ def load_inputs(request: RunRequest, store: Store) -> tuple[bytes, AnalysisPlan 
 
 async def run_analysis(request: RunRequest, store=None) -> AnalysisResult:
     store = store or Store()
+    report = runtime_reporter(request, store)
     data, previous = await asyncio.to_thread(load_inputs, request, store)
+    report("snapshot_loaded")
     if request.quality_focus is not None:
         require_local_measurements(store)
         if previous is None or previous.kind!="measurement_research" or data!=fixture_bytes():
@@ -114,21 +117,25 @@ async def run_analysis(request: RunRequest, store=None) -> AnalysisResult:
         if request.expected_recipe_sha256!=recipe_digest():
             raise ValueError("Recipe version changed")
         selected=AnalysisPlan(kind="measurement_research",quality_focus=request.quality_focus)
+        report("plan_selected")
         return await asyncio.to_thread(build_and_publish,request,selected,data,store,mode="demo")
     if request.dataset=="measurements" or (previous and previous.kind=="measurement_research"):
         # 固定の合成データ研究。実際のLLMは呼ばず、任意の指示に対応したふりをしない。
         if request.prompt not in ("測定データのAuto Research","測定データを再分析"):
             raise ValueError("Measurement dataset supports only the fixed Auto Research workflow")
         selected=AnalysisPlan(kind="measurement_research")
+        report("plan_selected")
         return await asyncio.to_thread(build_and_publish,request,selected,data,store,mode="demo")
     selected = await plan(request.prompt, previous, data)
     if selected.kind=="measurement_research":
         raise ValueError("Select the measurement dataset explicitly")
+    report("plan_selected")
     return await asyncio.to_thread(build_and_publish, request, selected, data, store)
 
 def build_and_publish(request, selected, data: bytes, store: Store, *, mode=None) -> AnalysisResult:
     if selected.kind == "unsupported":
         raise ValueError(selected.unsupported_reason)
+    report = runtime_reporter(request, store)
     rows = [] if selected.kind in ("anomaly","research","measurement_research") else load_rows(data)
     plan_data = selected.model_dump_json().encode("utf-8")
     recipe=None
@@ -178,6 +185,7 @@ def build_and_publish(request, selected, data: bytes, store: Store, *, mode=None
     else:
         computed = describe(rows, selected.dimension)
         summary = f"合成データを {selected.dimension} 別に集計。計画 {computed['planned']:,} 個、実績 {computed['actual']:,} 個。"
+    report("calculated")
     with TemporaryDirectory(prefix="marimo-analysis-") as tmp:
         work = Path(tmp)
         template = {"simulation":"simulation.py","exploration":"exploration_notebook.py","anomaly":"anomaly_notebook.py","research":"research_notebook.py","measurement_research":"measurement_notebook.py"}.get(selected.kind,"analysis.py")
@@ -239,9 +247,11 @@ def build_and_publish(request, selected, data: bytes, store: Store, *, mode=None
             export_views(work,selected,static_title=f"品質推移 — 設備{selected.quality_focus}")
         else:
             export_views(work,selected)
+        report("exported")
         verify_exports(work,selected,rows,computed)
         if recipe is not None and recipe_digest()!=recipe:
             raise ValueError("Recipe changed during export")
+        report("verified")
         for view in STARTERS:
             store.publish(request.analysis_id, view, work / "dist" / view)
         # Notebookと入力データを閲覧用APIで公開しない。
@@ -251,6 +261,7 @@ def build_and_publish(request, selected, data: bytes, store: Store, *, mode=None
         for file in (work / "studio").rglob("*"):
             if file.is_file() and not any(p in ("node_modules", ".git") for p in file.parts):
                 store.put(f"workspaces/{request.analysis_id}/{file.relative_to(work).as_posix()}", file)
+    report("published")
     return AnalysisResult(
         analysis_id=request.analysis_id,
         summary=summary,
