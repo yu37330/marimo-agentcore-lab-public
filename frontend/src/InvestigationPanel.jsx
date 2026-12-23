@@ -43,7 +43,7 @@ function Timeline({events,onOpenRun,onOpenExploration,artifactOrigin,onImprove,d
         {hypo&&<p className="muted">対象仮説：#{hypo.revision} {hypo.action.statement}</p>}
         {a.kind==="assessment"&&<p>利用者の判断：{verdictLabels[a.verdict]} · 根拠 {a.evidence_ids.map(id=>"#"+events.find(x=>x.event_id===id)?.revision).join(", ")}</p>}
         {a.kind==="improvement"&&<div><p>登録時点：提案段階（未実施・未評価）</p><p>対象KPI：{a.target_kpi}</p><p>採用検討の理由：{a.rationale}</p><p>評価方法：{a.evaluation_plan}</p><p className="muted">根拠 {a.evidence_ids.map(id=>"#"+events.find(x=>x.event_id===id)?.revision).join(", ")}</p><button disabled={disabled} onClick={()=>onImprove(e.event_id)}>改善スタジオで検討</button></div>}
-        {e.proposal&&<PlanSummary proposal={e.proposal}/>}
+        {e.proposal&&<details className="timeline-plan-details"><summary>保存済みの分析計画を表示</summary><PlanSummary proposal={e.proposal}/></details>}
         {a.kind==="review_proposal"&&<p>利用者の判断：{a.decision==="approve"?"承認":"却下"} · 計画版 {short(a.plan_sha256)}</p>}
         {e.notebook&&<NotebookPreview notebook={e.notebook} artifactOrigin={artifactOrigin}/>}
         {e.assistant&&<div className="inv-assistant"><small>分析アシスタント（固定モック）</small><p>{e.assistant}</p></div>}
@@ -167,13 +167,12 @@ export default function InvestigationPanel({projectId,detail,activeRun,api,busy,
         <div className="inv-source"><div><b>{item.title}</b><p>{item.objective}</p><small>KPI：{item.target_kpi} · 調査 {short(item.investigation_id)} · 版 {selected.revision}</small></div><button disabled={loading} onClick={()=>onOpenRun(item.source_analysis_id)}>元のダッシュボードを開く</button></div>
         <div className="inv-subnav"><button disabled={disabled} className={workspaceView==="investigation"?"chosen":""} onClick={()=>setWorkspaceView("investigation")}>調査・反復分析</button><button disabled={disabled} className={workspaceView==="improvement"?"chosen":""} onClick={()=>{setWorkspaceView("improvement");if(!improvementId)setImprovementId(events.filter(e=>e.action.kind==="improvement").at(-1)?.event_id??null)}}>改善スタジオ</button><button disabled={disabled} className={workspaceView==="knowledge"?"chosen":""} onClick={()=>setWorkspaceView("knowledge")}>改善知識</button></div>
         {workspaceView==="knowledge"?<KnowledgeStudio key={item.investigation_id} projectId={projectId} investigation={item} proposals={events.filter(e=>e.action.kind==="improvement")} api={api} busy={busy} disabled={disabled}/>:workspaceView==="improvement"?<ImprovementStudio key={item.investigation_id} projectId={projectId} investigation={item} proposals={events.filter(e=>e.action.kind==="improvement")} selectedId={improvementId} onSelect={setImprovementId} api={api} busy={busy} disabled={disabled} loading={loading}/>:<div className="inv-layout">
-          <div className="inv-left">
-            <div className="inv-block"><h3>利用可能な元データ</h3><p>{data.kind==="measurements"?"品質・サイクル・センサー":"生産実績"} · {data.as_of}</p><small>元の分析 {short(data.source_analysis_id)} / snapshot {short(data.data_sha256)}</small><div className="inv-counts">{Object.entries(data.records).map(([k,v])=><div key={k}><small>{k}</small><b>{v}件</b></div>)}</div><details><summary>フィールド・不足データ</summary><p>{data.fields.join("、")}</p><p className="inv-caveat">未取得：{data.unavailable.join("、")}</p></details></div>
-            <div className="inv-block"><h3>仮説の状態</h3>{hypotheses.length===0&&<p className="muted">まだ仮説がありません。</p>}{hypotheses.map(h=>{const last=events.filter(e=>e.action.kind==="assessment"&&e.action.hypothesis_id===h.event_id).at(-1);return <div className="inv-hypothesis" key={h.event_id}><b>#{h.revision} {h.action.statement}</b><small>{last?verdictLabels[last.action.verdict]+"（利用者の判断）":"未検証"}</small><p>{h.action.test_plan}</p></div>})}</div>
-            <KnowledgeReferences key={item.investigation_id} projectId={projectId} investigationId={item.investigation_id} api={api}/>
+          <div className="inv-left inv-next-actions">
+            <h3 className="inv-action-heading">次の操作</h3>
+            <p className="muted">計画を提案・確認してから検証するか、現場メモや仮説を登録できます。</p>
             <IterativeAnalysis detail={selected} disabled={disabled} dispatch={dispatch} run={runIteration}/>
             <form className="inv-block inv-editor" onSubmit={submit}>
-              <h3>次の調査ステップ</h3>
+              <h3>仮説・証拠・判断の記録</h3>
               <label className="inv-label">操作<select aria-label="調査操作" disabled={disabled} value={kind} onChange={e=>{setKind(e.target.value);setDraft(emptyDraft())}}>{Object.entries(kinds).slice(0,6).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
               {kind==="note"&&text("text","現場メモ・質問","例：品番構成が変わった可能性")}
               {kind==="hypothesis"&&<>{text("statement","仮説","例：設備Aの品質悪化が未達に関係している")}{text("test_plan","検証方法","例：当日不良率と過去基準を比較")}</>}
@@ -189,6 +188,12 @@ export default function InvestigationPanel({projectId,detail,activeRun,api,busy,
               <button disabled={disabled||!valid}>調査ステップを保存</button>
             </form>
             {pending&&<div className="inv-block"><p className="muted">送信結果が確定していない場合は履歴を再読込してください。自動再送はしません。</p><div className="examples"><button disabled={loading} onClick={()=>busy(()=>send(pending))}>同じ依頼を再確認・送信</button><button disabled={loading} onClick={()=>{if(window.confirm("未確定入力を取り消しますか？保存済みの記録は消えません。"))setPending(null)}}>未確定入力を解除</button></div></div>}
+            <details className="inv-context workspace-disclosure">
+              <summary>調査の詳細：元データ・仮説（{hypotheses.length}件）・過去事例</summary>
+            <div className="inv-block"><h3>利用可能な元データ</h3><p>{data.kind==="measurements"?"品質・サイクル・センサー":"生産実績"} · {data.as_of}</p><small>元の分析 {short(data.source_analysis_id)} / snapshot {short(data.data_sha256)}</small><div className="inv-counts">{Object.entries(data.records).map(([k,v])=><div key={k}><small>{k}</small><b>{v}件</b></div>)}</div><details><summary>フィールド・不足データ</summary><p>{data.fields.join("、")}</p><p className="inv-caveat">未取得：{data.unavailable.join("、")}</p></details></div>
+            <div className="inv-block"><h3>仮説の状態</h3>{hypotheses.length===0&&<p className="muted">まだ仮説がありません。</p>}{hypotheses.map(h=>{const last=events.filter(e=>e.action.kind==="assessment"&&e.action.hypothesis_id===h.event_id).at(-1);return <div className="inv-hypothesis" key={h.event_id}><b>#{h.revision} {h.action.statement}</b><small>{last?verdictLabels[last.action.verdict]+"（利用者の判断）":"未検証"}</small><p>{h.action.test_plan}</p></div>})}</div>
+            <KnowledgeReferences key={item.investigation_id} projectId={projectId} investigationId={item.investigation_id} api={api}/>
+            </details>
           </div>
           <Timeline events={events} onOpenRun={onOpenRun} onOpenExploration={onOpenExploration} artifactOrigin={artifactOrigin} disabled={disabled} onImprove={id=>{setImprovementId(id);setWorkspaceView("improvement")}}/>
         </div>}

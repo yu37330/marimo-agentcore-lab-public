@@ -28,6 +28,10 @@ Sparkyのイベント表示・再接続の設計だけを採用。既存のRun A
 
 Graphic Walkerのフィールド配置・色分け・フィルター・即時可視化のUXを参考にした独自実装。実際に0.6.0を試験導入したが、依存規模と監査結果を理由に取り消した。既存React/標準ブラウザ/SVGのみで実装し、新規依存・サービスはゼロ。保存済みの既知合成スナップショットだけを読み取り、元Runを変更せずJSONに明示保存できる。詳細は [Visual exploration](visual-exploration.md)。AWS/機密データ、大規模集計、自動Notebook化は未対応。明示的な探索→共同分析の連携を追加した。詳細は [Exploration handoff](exploration-handoff.md)。
 
+## Workspace usability
+
+機能を削らず、履歴・成果物・分析操作を分離し、共同分析は次の操作を優先するUIへ整理した。詳細は [Workspace UI](workspace-ui.md)。
+
 ## Upstream references
 
 - https://github.com/microsoft/data-formulator — Data Threads concept

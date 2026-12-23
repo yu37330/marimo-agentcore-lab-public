@@ -19,11 +19,13 @@ function HypothesisSelect({hypotheses,value,onChange,disabled}){
 }
 export function PlanSummary({proposal}){
   const a=proposal.analysis;
+  const rationale=proposal.rationale.replace(/起点：自由探索証拠 ([0-9a-f-]{36})（SHA-256 ([a-f0-9]{64})）。/g,(_,id,digest)=>"起点：自由探索証拠 "+short(id)+"（SHA-256 "+short(digest)+"…）。");
   return <div className="iteration-plan">
     <b>{iterationMethods[a.method]}</b>
     <p>{a.question}</p>
     <small>{a.equipment?"設備 "+a.equipment:["quality","cycle","sensor"].includes(a.method)?"全設備":""}{a.dimension?"集計軸 "+({equipment:"設備",product:"品番",lane:"レーン"}[a.dimension]):""}{a.recovery_pct!==null?" · 仮定回復率 "+a.recovery_pct+"%":""}</small>
-    <p className="muted">{proposal.rationale}</p>
+    <p className="muted">{rationale}</p>
+    {rationale!==proposal.rationale&&<details><summary>証拠ID・ハッシュの全文</summary><p className="muted">{proposal.rationale}</p></details>}
     <small>計画版 {short(proposal.plan_sha256)} · 元データ {short(proposal.data_sha256)} · 前版 Notebook {short(proposal.parent_notebook_id)}</small>
   </div>
 }
